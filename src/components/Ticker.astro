@@ -1,0 +1,93 @@
+---
+interface Props {
+  items: string[];
+  label: string;
+  tone?: 'acid' | 'pink';
+  tilt?: number;
+  reverse?: boolean;
+}
+const { items, label, tone = 'acid', tilt = -1.2, reverse = false } = Astro.props;
+---
+
+<div class:list={['ticker', `ticker--${tone}`, { 'ticker--reverse': reverse }]} style={`--tilt:${tilt}deg`} role="note" aria-label={label}>
+  <ul class="sr-only">
+    {items.map((t) => <li>{t}</li>)}
+  </ul>
+  <div class="ticker__track" aria-hidden="true">
+    {
+      [0, 1].map(() => (
+        <div class="ticker__run">
+          {items.map((t) => (
+            <span class="ticker__item">
+              {t}
+              <svg viewBox="0 0 24 24" width="18" height="18">
+                <path d="M12 2c-5 0-8 3.5-8 8 0 2.5 1.2 4.4 3 5.5V19a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-3.5c1.8-1.1 3-3 3-5.5 0-4.5-3-8-8-8Z" fill="none" stroke="currentColor" stroke-width="1.75" />
+                <circle cx="9" cy="10.5" r="1.6" fill="currentColor" />
+                <circle cx="15" cy="10.5" r="1.6" fill="currentColor" />
+              </svg>
+            </span>
+          ))}
+        </div>
+      ))
+    }
+  </div>
+</div>
+
+<style>
+  .ticker {
+    position: relative;
+    z-index: 2;
+    overflow: hidden;
+    border-block: 1px solid var(--acid);
+    background: var(--acid);
+    color: var(--velvet-night);
+    box-shadow: 0 0 30px rgb(57 255 20 / 0.45);
+    transform: rotate(var(--tilt)) scale(1.03);
+    margin-block: -1.25rem;
+  }
+  .ticker--pink {
+    border-color: var(--cyber-pink);
+    background: var(--cyber-pink);
+    color: var(--velvet-night);
+    box-shadow: 0 0 30px rgb(255 0 127 / 0.45);
+  }
+  .ticker__track {
+    display: flex;
+    width: max-content;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .ticker__track {
+      animation: ticker 40s linear infinite;
+    }
+    .ticker--reverse .ticker__track {
+      animation-direction: reverse;
+    }
+    .ticker:hover .ticker__track {
+      animation-play-state: paused;
+    }
+  }
+  .ticker__run {
+    display: flex;
+    flex: none;
+  }
+  .ticker__item {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-5);
+    padding: 0.7rem var(--s-5) 0.7rem 0;
+    font-family: var(--font-ui);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .ticker__item svg {
+    color: var(--velvet-night);
+  }
+  @keyframes ticker {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+</style>

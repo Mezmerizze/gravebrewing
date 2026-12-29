@@ -1,0 +1,63 @@
+---
+import Base from '../layouts/Base.astro';
+import AgeGate from '../components/AgeGate.astro';
+import Header from '../components/Header.astro';
+import Hero from '../components/Hero.astro';
+import Ticker from '../components/Ticker.astro';
+import CanCemetery from '../components/CanCemetery.astro';
+import Lore from '../components/Lore.astro';
+import Range from '../components/Range.astro';
+import Stockists from '../components/Stockists.astro';
+import Drops from '../components/Drops.astro';
+import Merch from '../components/Merch.astro';
+import PoisonMatch from '../components/PoisonMatch.astro';
+import Coven from '../components/Coven.astro';
+import Footer from '../components/Footer.astro';
+
+const news = [
+  'New drop: Crypt Keeper Reserve · Fri Nov 13',
+  'Banshee Winter Haunt · Nov 27',
+  'Now in 300+ bottle shops',
+  'Shipped cold to 12 states',
+  'Free delivery on 24+ cans',
+];
+const creed = ['Born beneath Portland', 'Brewed after midnight since 2014', 'Raised from the dead'];
+---
+
+<Base
+  title="Grave Brewing Co. — Craft beer raised from the dead"
+  description="Small-batch hazy IPAs, barrel-aged stouts and sours brewed after midnight in Portland. Shop online or find a can near you."
+>
+  <AgeGate />
+  <Header />
+  <main id="main">
+    <Hero />
+    <div class="ribbons reveal">
+      <Ticker items={news} label="Grave Brewing news" tilt={-2} />
+      <Ticker items={creed} label="Grave Brewing creed" tone="pink" tilt={1.6} reverse />
+    </div>
+    <!-- Beers first: the carousel and the full lineup read as one section, with the quiz right after -->
+    <CanCemetery />
+    <Range />
+    <PoisonMatch />
+    <Lore />
+    <Stockists />
+    <Drops />
+    <Merch />
+    <!-- The closer: shop button plus the coven sign-up -->
+    <Coven />
+  </main>
+  <Footer />
+</Base>
+
+<style>
+  .ribbons {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    margin-block: -1.5rem;
+  }
+  .ribbons > :global(.ticker:last-child) {
+    margin-top: -1.75rem;
+  }
+</style>

@@ -1,0 +1,324 @@
+---
+import { Picture } from 'astro:assets';
+import Icon from './Icon.astro';
+import { links } from '../data/site';
+import graveyardImg from '../assets/coven-graveyard-drink.jpg';
+---
+
+<section class="coven" id="coven" aria-labelledby="coven-title">
+  <div class="coven__bg" aria-hidden="true">
+    <div class="coven__media">
+      <Picture src={graveyardImg} formats={['avif', 'webp']} widths={[640, 1200, 1800]} sizes="100vw" alt="" />
+    </div>
+  </div>
+
+  <div class="container coven__inner">
+    <div class="coven__panel">
+      <h2 id="coven-title" class="coven__title melt reveal">Come drink <em>with the dead</em></h2>
+      <a class="btn btn--primary reveal" style="--delay:80ms" href={links.shopBeer}>
+        <Icon name="shopping-bag" /> Shop beer
+      </a>
+
+      <div class="coven__club reveal" style="--delay:160ms">
+        <h3 class="coven__club-title">
+          <span class="neon-mail" aria-hidden="true"><Icon name="mail" size={22} /></span>
+          Join the coven
+        </h3>
+        <p class="coven__copy">
+          Our members' club. First dibs on limited drops, members-only releases, and one email a month. Never sold to the living.
+        </p>
+
+      <form class="coven__form" data-coven novalidate>
+        <label for="coven-email" class="coven__label">Email address</label>
+        <div class="coven__row">
+          <input
+            id="coven-email"
+            name="email"
+            type="email"
+            autocomplete="email"
+            inputmode="email"
+            required
+            placeholder="you@thecrypt.com"
+            aria-describedby="coven-help coven-msg"
+          />
+          <button type="submit" class="btn btn--solid">Join now</button>
+        </div>
+        <p id="coven-help" class="coven__help">Must be 21+. Unsubscribe any time with a single click.</p>
+        <p id="coven-msg" class="coven__msg" aria-live="polite"></p>
+      </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  /* ---------- Parallax: the graveyard background drifts slower than the page ---------- */
+  const section = document.querySelector<HTMLElement>('#coven');
+  const media = section?.querySelector<HTMLElement>('.coven__media');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  if (section && media) {
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      if (reduce.matches) {
+        media.style.transform = '';
+        return;
+      }
+      const r = section.getBoundingClientRect();
+      const vh = window.innerHeight;
+      // -1 when entering from below, 0 at center, +1 when leaving at top
+      const p = Math.max(-1, Math.min(1, (vh / 2 - (r.top + r.height / 2)) / ((vh + r.height) / 2)));
+      media.style.transform = `translate3d(0, ${(p * r.height * 0.12).toFixed(1)}px, 0)`;
+    };
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(update);
+      }
+    };
+    new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        window.addEventListener('scroll', onScroll, { passive: true });
+        window.addEventListener('resize', onScroll);
+        update();
+      } else {
+        window.removeEventListener('scroll', onScroll);
+        window.removeEventListener('resize', onScroll);
+      }
+    }).observe(section);
+  }
+
+  const form = document.querySelector<HTMLFormElement>('[data-coven]');
+  if (form) {
+    const input = form.querySelector<HTMLInputElement>('input[type="email"]')!;
+    const msg = form.querySelector<HTMLElement>('.coven__msg')!;
+    const btn = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+
+    const setError = (text: string) => {
+      input.setAttribute('aria-invalid', 'true');
+      msg.dataset.state = 'error';
+      msg.textContent = text;
+    };
+    const clearError = () => {
+      input.removeAttribute('aria-invalid');
+      if (msg.dataset.state === 'error') {
+        msg.textContent = '';
+        delete msg.dataset.state;
+      }
+    };
+
+    input.addEventListener('blur', () => {
+      if (input.value && !input.validity.valid) setError('That address looks cursed. Check for a missing @ or domain.');
+    });
+    input.addEventListener('input', clearError);
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!input.value.trim()) {
+        setError('Enter your email so we know where to send the raven.');
+        input.focus();
+        return;
+      }
+      if (!input.validity.valid) {
+        setError('That address looks cursed. Check for a missing @ or domain.');
+        input.focus();
+        return;
+      }
+      btn.disabled = true;
+      btn.textContent = 'Summoning…';
+      // TODO: replace with the real newsletter endpoint
+      await new Promise((r) => setTimeout(r, 700));
+      msg.dataset.state = 'ok';
+      msg.textContent = 'You’re in. Watch your inbox at midnight.';
+      btn.textContent = 'Joined';
+      form.reset();
+    });
+  }
+</script>
+
+<style>
+  .coven {
+    position: relative;
+    display: grid;
+    align-items: center;
+    min-height: min(80svh, 46rem);
+    padding-block: var(--s-9);
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .coven__bg {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .coven__media {
+    position: absolute;
+    inset: -15% 0;
+    width: 100%;
+    height: 130%;
+    will-change: transform;
+  }
+  .coven__media :global(picture),
+  .coven__media :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 60% 35%;
+  }
+  .coven__bg::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background:
+      linear-gradient(90deg, rgb(11 8 19 / 0.92) 0%, rgb(11 8 19 / 0.7) 45%, rgb(11 8 19 / 0.15) 100%),
+      linear-gradient(180deg, var(--velvet-night) 0%, transparent 18%, transparent 82%, var(--dead-charcoal) 100%);
+  }
+  .coven__panel {
+    display: grid;
+    justify-items: start;
+    gap: var(--s-5);
+    max-width: 36rem;
+  }
+  .coven__club {
+    width: 100%;
+    margin-top: var(--s-4);
+    padding-top: var(--s-6);
+    border-top: 1px dashed var(--border);
+  }
+  .neon-mail {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid var(--cyber-pink);
+    border-radius: 12px;
+    color: var(--cyber-pink);
+    box-shadow:
+      0 0 14px rgb(255 0 127 / 0.45),
+      inset 0 0 12px rgb(255 0 127 / 0.2);
+  }
+  .neon-mail :global(svg) {
+    color: var(--cyber-pink);
+    filter: drop-shadow(0 0 6px var(--cyber-pink));
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .neon-mail {
+      animation: gas-flicker 6s steps(1) infinite;
+    }
+  }
+  .coven__title {
+    max-width: 12ch;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(2.75rem, 1.5rem + 4vw, 5.25rem);
+    line-height: 0.95;
+    text-wrap: balance;
+    text-shadow:
+      0 0 2px #fff,
+      0 0 18px rgb(157 0 255 / 0.7),
+      0 0 48px rgb(157 0 255 / 0.4);
+  }
+  .coven__title em {
+    font-style: normal;
+    color: var(--acid);
+    text-shadow:
+      0 0 2px #eaffdf,
+      0 0 18px rgb(57 255 20 / 0.7),
+      0 0 48px rgb(57 255 20 / 0.35);
+  }
+  .coven__club-title {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+    margin: 0 0 var(--s-3);
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: var(--fs-xl);
+    text-shadow: 0 0 18px rgb(57 255 20 / 0.5);
+  }
+  .coven__copy {
+    color: var(--text-muted);
+    max-width: 44ch;
+  }
+  .coven__form {
+    margin-top: var(--s-5);
+  }
+  .coven__label {
+    display: block;
+    margin-bottom: var(--s-2);
+    font-family: var(--font-ui);
+    font-weight: 600;
+    font-size: var(--fs-xs);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--acid);
+  }
+  .coven__row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+  }
+  .coven__row input {
+    flex: 1 1 14rem;
+    min-height: 48px;
+    padding: 0 var(--s-4);
+    border: 1px solid rgb(57 255 20 / 0.55);
+    background: rgb(11 8 19 / 0.9);
+    color: var(--text);
+    font: inherit;
+    font-size: 1rem;
+    transition:
+      border-color var(--t-fast),
+      box-shadow var(--t-fast);
+  }
+  .coven__row input::placeholder {
+    color: var(--text-dim);
+  }
+  .coven__row input:focus-visible {
+    outline: none;
+    border-color: var(--acid);
+    box-shadow: var(--glow-acid);
+  }
+  .coven__row input[aria-invalid='true'] {
+    border-color: var(--cyber-pink);
+    box-shadow: var(--glow-pink);
+  }
+  .coven__row .btn:disabled {
+    opacity: 0.7;
+    cursor: progress;
+  }
+  .coven__help {
+    margin-top: var(--s-2);
+    font-size: var(--fs-xs);
+    color: var(--text-muted);
+  }
+  .coven__msg {
+    margin-top: var(--s-2);
+    min-height: 1.5em;
+    font-size: var(--fs-sm);
+  }
+  .coven__msg[data-state='error'] {
+    color: #ff5aa8;
+  }
+  .coven__msg[data-state='error']::before {
+    content: '✕ ';
+  }
+  .coven__msg[data-state='ok'] {
+    color: var(--acid);
+  }
+  .coven__msg[data-state='ok']::before {
+    content: '✓ ';
+  }
+  @media (max-width: 48rem) {
+    .coven__bg::after {
+      background:
+        linear-gradient(180deg, var(--velvet-night) 0%, rgb(11 8 19 / 0.8) 30%, rgb(11 8 19 / 0.88) 100%);
+    }
+  }
+</style>

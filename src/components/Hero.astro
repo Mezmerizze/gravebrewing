@@ -1,0 +1,448 @@
+---
+import { Picture } from 'astro:assets';
+import { links } from '../data/site';
+import backImg from '../assets/hero-layer-back.webp';
+import midImg from '../assets/hero-layer-mid.webp';
+import frontImg from '../assets/hero-layer-front.webp';
+
+// Back to front. `speed` = how far the layer lags behind the page scroll (1 = pinned, 0 = scrolls normally)
+const layers = [
+  { img: backImg, name: 'back', speed: 0.55, priority: true },
+  { img: midImg, name: 'mid', speed: 0.28, priority: false },
+  { img: frontImg, name: 'front', speed: 0, priority: false },
+];
+import Icon from './Icon.astro';
+
+const word1 = 'GRAVE'.split('');
+const word2 = 'BREWING'.split('');
+---
+
+<section class="hero" id="top" aria-labelledby="hero-title">
+  <div class="hero__bg" aria-hidden="true">
+    {
+      layers.map((l) => (
+        <div class:list={['hero__layer', `hero__layer--${l.name}`]} data-parallax={l.speed}>
+          <Picture
+            src={l.img}
+            formats={['avif', 'webp']}
+            widths={[800, 1400, 2400]}
+            fallbackFormat="webp"
+            sizes="(max-width: 48rem) 2400px, 115vw"
+            alt=""
+            loading="eager"
+            fetchpriority={l.priority ? 'high' : 'auto'}
+          />
+        </div>
+      ))
+    }
+    <div class="hero__smoke"></div>
+    <div class="hero__fade"></div>
+  </div>
+
+  <div class="hero__content container">
+
+    <h1 id="hero-title" class="neon-sign" aria-label="Grave Brewing">
+      <span class="neon-sign__line" aria-hidden="true">
+        {word1.map((c, i) => <span class:list={['neon-sign__ch', { 'is-faulty': i === 3 }]}>{c}</span>)}
+      </span>
+      <span class="neon-sign__line neon-sign__line--pink" aria-hidden="true">
+        {word2.map((c, i) => <span class:list={['neon-sign__ch', { 'is-faulty': i === 5 }]}>{c}</span>)}
+      </span>
+    </h1>
+
+    <p class="hero__tagline">
+      Small-batch beers raised from the dead. Hazy, black, and sour — <strong>brewed after midnight</strong>.
+    </p>
+
+    <div class="hero__actions">
+      <a class="btn btn--primary" href={links.shopBeer}>
+        <Icon name="shopping-bag" /> Shop beer
+      </a>
+      <a class="btn btn--solid" href="#brews">
+        Meet the beers
+        <Icon name="arrow-right" />
+      </a>
+    </div>
+
+  </div>
+
+  <a class="hero__scroll" href="#brews">
+    <span class="hero__scroll-icon" aria-hidden="true"></span>
+    Scroll if you dare
+  </a>
+</section>
+
+<script>
+  import { onSmoothScroll } from '../scripts/smooth-scroll';
+
+  // Three-layer parallax + anticipation scroll drop:
+  // Syncs directly to Lenis's RAF tick (zero 1-frame lag), caches hero height via ResizeObserver
+  // (zero layout reads per scroll frame), skips static speed=0 layers, and unsubscribes off-screen.
+  const hero = document.querySelector<HTMLElement>('.hero');
+  const layers = [...document.querySelectorAll<HTMLElement>('[data-parallax]')]
+    .map((el) => ({ el, speed: Number(el.dataset.parallax) }))
+    .filter((l) => l.speed !== 0);
+  const content = hero?.querySelector<HTMLElement>('.hero__content');
+  const scrollCue = hero?.querySelector<HTMLElement>('.hero__scroll');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  if (hero && layers.length) {
+    let heroHeight = hero.offsetHeight;
+    let lastY = -1;
+    let exited = false;
+    let cueHidden = false;
+    let unsub: (() => void) | null = null;
+
+    const render = (rawY: number) => {
+      const y = reduce.matches ? 0 : Math.max(0, Math.min(rawY, heroHeight));
+      if (y === lastY) return;
+      lastY = y;
+
+      for (const l of layers) {
+        l.el.style.transform = y ? `translate3d(0, ${(y * l.speed).toFixed(1)}px, 0)` : '';
+      }
+
+      if (scrollCue) {
+        const cueOpacity = y ? Math.max(0, 1 - y / 120) : 1;
+        const hideCue = cueOpacity < 0.02;
+        scrollCue.style.opacity = y ? cueOpacity.toFixed(3) : '';
+        if (hideCue !== cueHidden) {
+          cueHidden = hideCue;
+          scrollCue.style.pointerEvents = hideCue ? 'none' : '';
+        }
+      }
+
+      if (content) {
+        // Trigger a one-shot anticipation drop once scrolled past the threshold (with hysteresis on return)
+        if (reduce.matches) {
+          if (exited) {
+            exited = false;
+            content.classList.remove('is-exited');
+          }
+        } else if (!exited && y >= heroHeight * 0.16) {
+          exited = true;
+          content.classList.add('is-exited');
+        } else if (exited && y <= heroHeight * 0.08) {
+          exited = false;
+          content.classList.remove('is-exited');
+        }
+      }
+    };
+
+    const sync = () => {
+      lastY = -1;
+      render(window.scrollY);
+    };
+
+    new ResizeObserver(() => {
+      heroHeight = hero.offsetHeight;
+      sync();
+    }).observe(hero);
+
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) {
+        if (!unsub) unsub = onSmoothScroll(render);
+        sync();
+      } else if (unsub) {
+        unsub();
+        unsub = null;
+      }
+    }).observe(hero);
+
+    reduce.addEventListener('change', sync);
+    sync();
+  }
+</script>
+
+<style>
+  .hero {
+    position: relative;
+    display: grid;
+    align-items: center;
+    /* On wide screens the hero follows the artwork's wide proportions (capped at the viewport)
+       so the arch frame, torches included, stays in shot instead of being cropped by cover */
+    min-height: max(40rem, min(100svh, 49vw));
+    /* Header above, scroll cue + ribbons below: centre the sign in the space between */
+    padding-top: 6.5rem;
+    padding-bottom: 9rem;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .hero__bg {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+  /* ---------- Parallax layers ----------
+     The three artworks share one canvas (2400×1018), so every layer gets the identical box and
+     crop: they line up exactly as drawn at rest and only separate as JS shifts them on scroll. */
+  .hero__layer {
+    position: absolute;
+    inset: 0;
+  }
+  .hero__layer--back,
+  .hero__layer--mid {
+    will-change: transform;
+  }
+  .hero__layer :global(picture),
+  .hero__layer :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .hero__layer :global(img) {
+    object-fit: cover;
+    object-position: 50% 100%;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .hero__layer :global(picture) {
+      animation: hero-layer-in 820ms var(--ease-out) var(--layer-delay, 0ms) backwards;
+    }
+    .hero__layer--back { --layer-delay: 0ms; }
+    .hero__layer--mid { --layer-delay: 90ms; }
+    .hero__layer--front { --layer-delay: 170ms; }
+    .hero__smoke {
+      animation: hero-fade-in 650ms var(--ease-out) 120ms backwards;
+    }
+  }
+  /* Soft shadow behind the sign and buttons so they read over the artwork */
+  .hero__smoke {
+    --smoke-rx: 38%;
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: min(1200px, 100%);
+    height: clamp(26rem, 62vh, 40rem);
+    transform: translate(-50%, -50%);
+    background: radial-gradient(
+      ellipse var(--smoke-rx) 60% at 50% 50%,
+      rgb(11 8 19 / 0.7) 0%,
+      rgb(11 8 19 / 0.5) 45%,
+      rgb(11 8 19 / 0.2) 75%,
+      transparent 100%
+    );
+  }
+  .hero__fade {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 40% 14% at 50% 7%, rgb(11 8 19 / 0.9), transparent 100%),
+      linear-gradient(180deg, rgb(11 8 19 / 0.7) 0%, transparent 18%),
+      linear-gradient(0deg, var(--velvet-night) 0%, rgb(11 8 19 / 0.45) 12%, transparent 26%);
+  }
+
+  .hero__content {
+    will-change: transform, opacity;
+    display: grid;
+    justify-items: center;
+    gap: var(--s-5);
+    text-align: center;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .hero__content {
+      transform: translate3d(0, 0, 0);
+      opacity: 1;
+      transition:
+        transform 520ms var(--ease-out),
+        opacity 380ms var(--ease-out);
+    }
+    /* Anticipation exit (easeInBack): coils upward first, then plunges to the bottom of the hero and vanishes */
+    .hero__content.is-exited {
+      transform: translate3d(0, 48vh, 0);
+      opacity: 0;
+      pointer-events: none;
+      transition:
+        transform 640ms cubic-bezier(0.36, 0, 0.66, -0.56),
+        opacity 280ms var(--ease-out) 340ms;
+    }
+  }
+
+  /* ---------- The neon sign ---------- */
+  .neon-sign {
+    display: grid;
+    justify-items: center;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(4.25rem, 2rem + 7vw, 8.5rem);
+    line-height: 0.88;
+    letter-spacing: 0.02em;
+  }
+  .neon-sign__line {
+    display: block;
+    will-change: opacity;
+    color: #eaffdf;
+    --glow: 57 255 20;
+  }
+  .neon-sign__line--pink {
+    color: #ffe0ef;
+    --glow: 255 0 127;
+    font-size: 0.82em;
+  }
+  .neon-sign__ch {
+    display: inline-block;
+    text-shadow:
+      0 0 2px #fff,
+      0 0 8px rgb(var(--glow) / 0.95),
+      0 0 22px rgb(var(--glow) / 0.85),
+      0 0 48px rgb(var(--glow) / 0.6),
+      0 0 96px rgb(var(--glow) / 0.35);
+    -webkit-text-stroke: 1px rgb(var(--glow));
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .neon-sign__line {
+      animation:
+        enter-scale 620ms var(--ease-out) 160ms backwards,
+        sign-pulse 3.2s ease-in-out 780ms infinite;
+    }
+    .neon-sign__line--pink {
+      animation:
+        enter-scale 620ms var(--ease-out) 250ms backwards,
+        sign-pulse 3.2s ease-in-out 870ms infinite;
+    }
+    .neon-sign__ch.is-faulty {
+      animation: tube-fault 5.5s steps(1) 900ms infinite;
+    }
+    .neon-sign__line--pink .is-faulty {
+      animation-delay: -2.2s;
+      animation-duration: 7.3s;
+    }
+    .hero__tagline {
+      animation: enter-up 560ms var(--ease-out) 360ms backwards;
+    }
+    .hero__actions > :nth-child(1) {
+      animation: enter-up 520ms var(--ease-out) 450ms backwards;
+    }
+    .hero__actions > :nth-child(2) {
+      animation: enter-up 520ms var(--ease-out) 520ms backwards;
+    }
+    .hero__scroll {
+      animation: hero-scroll-in 560ms var(--ease-out) 600ms backwards;
+    }
+  }
+
+  .hero__tagline {
+    max-width: 38ch;
+    font-size: clamp(1.0625rem, 0.9rem + 0.6vw, 1.375rem);
+    color: var(--text);
+    text-shadow: 0 1px 10px #000, 0 0 2px #000;
+  }
+  .hero__tagline strong {
+    color: var(--acid);
+    font-weight: 600;
+    text-shadow: 0 0 10px rgb(57 255 20 / 0.6);
+  }
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--s-4);
+  }
+
+  .hero__scroll {
+    position: absolute;
+    left: 50%;
+    bottom: 3.5rem;
+    display: grid;
+    justify-items: center;
+    gap: var(--s-2);
+    padding: var(--s-2);
+    transform: translateX(-50%);
+    font-family: var(--font-ui);
+    font-weight: 600;
+    font-size: var(--fs-xs);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text);
+    text-decoration: none;
+    text-shadow: 0 1px 8px #000;
+    white-space: nowrap;
+  }
+  .hero__scroll-icon {
+    width: 22px;
+    height: 38px;
+    border: 1px solid var(--acid);
+    border-radius: 12px;
+    box-shadow: var(--glow-acid);
+    position: relative;
+  }
+  .hero__scroll-icon::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 7px;
+    width: 4px;
+    height: 8px;
+    margin-left: -2px;
+    border-radius: 2px;
+    background: var(--acid);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .hero__scroll-icon::after {
+      animation: scroll-drip 1.8s var(--ease-out) infinite;
+    }
+  }
+
+  @keyframes hero-layer-in {
+    from {
+      opacity: 0;
+      transform: scale(1.04) translate3d(0, 14px, 0);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1) translate3d(0, 0, 0);
+    }
+  }
+  @keyframes hero-fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes hero-scroll-in {
+    from {
+      opacity: 0;
+      transform: translate(-50%, 16px);
+    }
+    to {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+  }
+  @keyframes sign-pulse {
+    /* Opacity, not filter: brightness — the GPU can pulse it without repainting the glow */
+    0%, 100% { opacity: 0.86; }
+    50% { opacity: 1; }
+  }
+  /* A failing tube: dies, sputters, recovers */
+  @keyframes tube-fault {
+    0%, 100% { opacity: 1; }
+    61% { opacity: 1; }
+    62% { opacity: 0.15; }
+    63% { opacity: 1; }
+    65% { opacity: 0.25; }
+    68% { opacity: 1; }
+    88% { opacity: 1; }
+    89% { opacity: 0.4; }
+    90% { opacity: 1; }
+  }
+  @keyframes scroll-drip {
+    0% { transform: translateY(0); opacity: 1; }
+    80% { transform: translateY(14px); opacity: 0; }
+    100% { opacity: 0; }
+  }
+
+  @media (max-width: 48rem) {
+    .hero {
+      min-height: 100svh;
+    }
+    .hero__smoke {
+      --smoke-rx: 75%;
+    }
+  }
+  @media (max-width: 40rem) {
+    .hero__actions .btn {
+      width: 100%;
+    }
+    .hero__actions {
+      width: min(100%, 22rem);
+    }
+  }
+</style>

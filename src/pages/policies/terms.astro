@@ -1,0 +1,54 @@
+---
+import DocPage from '../../components/DocPage.astro';
+import { brand } from '../../data/site';
+---
+
+<DocPage
+  title="Terms of service"
+  heading="Terms of"
+  accent="service"
+  description="The ground rules for browsing the crypt, ordering beer online, and joining the Coven."
+>
+  <section>
+    <h2>Legal drinking age (21+)</h2>
+    <p>
+      By accessing this website or placing an order with {brand.name}, you affirm that you are at least <strong>21 years
+      of age</strong> (or the legal drinking age in your jurisdiction). All alcohol deliveries require an adult signature
+      and valid government-issued ID upon receipt.
+    </p>
+  </section>
+
+  <section>
+    <h2>Orders, availability &amp; pricing</h2>
+    <ul>
+      <li>Small-batch releases and seasonal drops are brewed in limited quantities and sold while stocks last.</li>
+      <li>Prices are listed in US dollars and exclude applicable state/local alcohol taxes and shipping unless noted.</li>
+      <li>We reserve the right to cancel and refund orders that cannot be legally shipped to the destination address.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Artwork &amp; intellectual property</h2>
+    <p>
+      All can illustrations, typography, brand marks, photography, and copy on this site belong to {brand.name}. Press
+      and stockists may use official assets from our <a href="/press">Press kit</a> for editorial and promotional
+      coverage; commercial reproduction without permission is prohibited.
+    </p>
+  </section>
+
+  <section>
+    <h2>Drink responsibly</h2>
+    <p>
+      Our beers are bold, unfiltered, and often high-ABV. Enjoy them responsibly, never drink and drive, and call a cab
+      — not a hearse.
+    </p>
+  </section>
+
+  <section>
+    <h2>Contact</h2>
+    <p>
+      Questions about these terms? Write to <a href={`mailto:${brand.email}`}>{brand.email}</a> or visit us on paper at{' '}
+      {brand.street}, {brand.city}.
+    </p>
+  </section>
+</DocPage>

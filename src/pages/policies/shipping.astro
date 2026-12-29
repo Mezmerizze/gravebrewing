@@ -1,0 +1,59 @@
+---
+import DocPage from '../../components/DocPage.astro';
+import { brand } from '../../data/site';
+---
+
+<DocPage
+  title="Shipping policy"
+  heading="Shipping"
+  accent="policy"
+  description="Canned within 48 hours, packed cold, and shipped straight from Portland to twelve states."
+>
+  <section>
+    <h2>Where we ship</h2>
+    <p>
+      We currently ship beer directly to <strong>12 states</strong>: Oregon, Washington, California, Idaho, Nevada,
+      Arizona, Colorado, Montana, Alaska, New York, Virginia, and Pennsylvania. Merch, glassware, and gift cards ship
+      nationwide across all 50 US states.
+    </p>
+  </section>
+
+  <section>
+    <h2>Cold-chain dispatch schedule</h2>
+    <p>
+      Hop-forward beers hate sitting in hot warehouses over the weekend. We pack all beer orders in insulated liners
+      with cold packs and dispatch <strong>Monday through Wednesday</strong>.
+    </p>
+    <ul>
+      <li>Orders placed before 12 PM PT Mon–Wed ship the same day.</li>
+      <li>Orders placed Thursday–Sunday ship the following Monday morning so your cans stay moving and cold.</li>
+      <li>Typical transit time is <strong>1–3 business days</strong> depending on distance from Portland, OR.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Rates &amp; free delivery</h2>
+    <ul>
+      <li><strong>Free cold shipping</strong> on all orders of <strong>24 cans or more</strong> (mix and match any four-packs).</li>
+      <li>Flat-rate insulated cold shipping ($12) on smaller beer orders.</li>
+      <li>Standard merch &amp; glassware orders ship for $6 flat, or free alongside any qualifying beer order.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>21+ adult signature required</h2>
+    <div class="doc__callout">
+      By federal and state law, every shipment containing alcohol requires an <strong>adult (21+) signature</strong> and
+      valid government-issued photo ID at delivery. Carriers cannot leave beer unattended on a porch. Consider shipping
+      to a workplace or carrier pickup location if you won't be home during the day.
+    </div>
+  </section>
+
+  <section>
+    <h2>Questions about an order?</h2>
+    <p>
+      Tracking stuck in limbo? Reach out to <a href={`mailto:${brand.email}`}>{brand.email}</a> with your order number
+      and we'll track it down.
+    </p>
+  </section>
+</DocPage>

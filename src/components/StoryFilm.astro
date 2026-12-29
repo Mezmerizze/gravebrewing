@@ -1,0 +1,690 @@
+---
+import Icon from './Icon.astro';
+
+/**
+ * Each chapter maps to a scene in the storytelling frames (public/story/{lg,sm}/NN.webp).
+ * `scene` is the first and last frame of that scene; the frames between scenes are the fade through black.
+ */
+const chapters = [
+  {
+    year: '1887',
+    title: 'The Ossuary Well',
+    body: 'Legend says a monk-brewer sealed his wild yeast in clay jars beneath the city catacombs, swearing it would wake “when the living grew thirsty enough.”',
+    tone: 'toxic',
+    scene: [1, 5],
+  },
+  {
+    year: '2014',
+    title: 'The Exhumation',
+    body: 'Renovating a condemned mortuary on Ossuary Row, our founders cracked open a forgotten cellar. The jars were still there. The yeast was still alive. The first batch bubbled in a ten-gallon cast-iron cauldron.',
+    tone: 'acid',
+    scene: [11, 14],
+  },
+  {
+    year: '2016',
+    title: 'Soul Grazor Rises',
+    body: 'Our first canned release sold out at midnight to a line that wrapped twice around the block. Hazy, resinous, and more than a little dangerous.',
+    tone: 'acid',
+    scene: [19, 22],
+  },
+  {
+    year: '2019',
+    title: 'The Barrel Crypt',
+    body: 'We laid 120 bourbon barrels to rest in the old embalming room. Fourteen months later, Crypt Keeper clawed its way out.',
+    tone: 'toxic',
+    scene: [28, 31],
+  },
+  {
+    year: '2022',
+    title: 'The Banshee Shrieks',
+    body: 'Our sour program launched with a raspberry-dragonfruit gose so tart that the first tasting panel reportedly heard screaming.',
+    tone: 'pink',
+    scene: [36, 40],
+  },
+  {
+    year: '2026',
+    title: 'Out of the Crypt',
+    body: 'The dead go national: Grave cans now haunt 300+ bottle shops and ship cold to doorsteps in 12 states. The crypt is open.',
+    tone: 'acid',
+    scene: [47, 51],
+  },
+];
+const FRAMES = 51;
+const pad = (n: number) => String(n).padStart(2, '0');
+const scenes = JSON.stringify(chapters.map((c) => c.scene));
+---
+
+  <!-- Scroll film: the stage pins while the page scrolls through six chapters -->
+  <div
+    class="film"
+    id="lore-film"
+    data-film
+    data-frames={FRAMES}
+    data-scenes={scenes}
+    style={`--chapters:${chapters.length}`}
+    aria-label="The Grave Brewing story, in six chapters"
+  >
+    {chapters.map((_, i) => <span class="film__mark" style={`--i:${i}`} data-film-mark aria-hidden="true" />)}
+
+    <div class="film__stage">
+      <div class="film__frame enter-up" style="--enter-delay:280ms">
+      <a class="film__close" href="/#lore">
+        <Icon name="arrow-left" size={16} /> Back to home
+      </a>
+      <canvas class="film__canvas" data-film-canvas aria-hidden="true"></canvas>
+      <div class="film__shade" aria-hidden="true"></div>
+
+      <ol class="film__chapters">
+        {
+          chapters.map((ch, i) => (
+            <li class:list={['film__ch', `film__ch--${ch.tone}`]} data-film-ch={i}>
+              <img
+                class="film__still"
+                data-src={`/story/sm/${pad(ch.scene[0] + 2)}.webp`}
+                alt=""
+                width="1100"
+                height="615"
+                loading="lazy"
+                decoding="async"
+              />
+              <div class="film__card">
+                <p class="film__year">
+                  <span class="film__count" aria-hidden="true">
+                    {pad(i + 1)} / {pad(chapters.length)}
+                  </span>
+                  {ch.year}
+                </p>
+                <h3 class="film__title">{ch.title}</h3>
+                <p class="film__body">{ch.body}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+
+      <nav class="film__rail" aria-label="Jump to a chapter">
+        <ol>
+          {
+            chapters.map((ch, i) => (
+              <li class:list={[`film__ch--${ch.tone}`]}>
+                <button type="button" class="film__dot" data-film-jump={i} aria-label={`${ch.year}: ${ch.title}`}>
+                  <span class="film__dot-year">{ch.year}</span>
+                </button>
+              </li>
+            ))
+          }
+        </ol>
+      </nav>
+
+      <div class="film__progress" aria-hidden="true"><span data-film-progress></span></div>
+      </div>
+      <p class="film__hint" aria-hidden="true" data-film-hint>
+        Keep scrolling <Icon name="chevron-down" size={16} />
+      </p>
+    </div>
+  </div>
+
+<script>
+  import { scrollToEl } from '../scripts/smooth-scroll';
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const film = document.querySelector<HTMLElement>('[data-film]');
+
+  // Reduced motion: no scroll film, just the stacked storyboard with its stills
+  if (film && reduce.matches)
+    film.querySelectorAll<HTMLImageElement>('img[data-src]').forEach((img) => {
+      img.src = img.dataset.src!;
+      img.removeAttribute('data-src');
+    });
+
+  if (film && !reduce.matches) {
+    const canvas = film.querySelector<HTMLCanvasElement>('[data-film-canvas]')!;
+    const ctx = canvas.getContext('2d')!;
+    const chapters = [...film.querySelectorAll<HTMLElement>('[data-film-ch]')];
+    const dots = [...film.querySelectorAll<HTMLButtonElement>('[data-film-jump]')];
+    const marks = [...film.querySelectorAll<HTMLElement>('[data-film-mark]')];
+    const bar = film.querySelector<HTMLElement>('[data-film-progress]')!;
+    const hint = film.querySelector<HTMLElement>('[data-film-hint]')!;
+    const total = Number(film.dataset.frames);
+    const scenes: [number, number][] = JSON.parse(film.dataset.scenes!);
+    const n = scenes.length;
+    const HOLD = 0.78; // share of each chapter's scroll spent on its scene (the rest fades through black)
+
+    film.classList.add('film--live');
+
+    const size = () => ((canvas.clientWidth || innerWidth) * Math.min(devicePixelRatio || 1, 2) > 1150 ? 'lg' : 'sm');
+    const frames: (HTMLImageElement | null)[] = new Array(total + 1).fill(null);
+    const ready: boolean[] = new Array(total + 1).fill(false);
+    let set = size();
+
+    const load = (i: number) =>
+      new Promise<void>((resolve) => {
+        if (frames[i]) return resolve();
+        const img = new Image();
+        img.decoding = 'async';
+        img.src = `/story/${set}/${String(i).padStart(2, '0')}.webp`;
+        frames[i] = img;
+        img
+          .decode()
+          .catch(() => {})
+          .finally(() => {
+            ready[i] = img.complete && img.naturalWidth > 0;
+            if (i === want || (!drawn && ready[i])) draw();
+            resolve();
+          });
+      });
+
+    let loading = false;
+    const loadAll = async () => {
+      if (loading) return;
+      loading = true;
+      // Key frames of every scene first, so a fast scroll always has something to show
+      await Promise.all(scenes.map(([s]) => load(s)));
+      const rest = Array.from({ length: total }, (_, k) => k + 1).filter((i) => !frames[i]);
+      for (let k = 0; k < rest.length; k += 6) await Promise.all(rest.slice(k, k + 6).map(load));
+    };
+
+    /* Map scroll progress (0–1) to a frame and the chapter whose text shows */
+    const map = (p: number) => {
+      const seg = Math.min(n - 0.0001, Math.max(0, p * n));
+      const i = Math.floor(seg);
+      const t = seg - i;
+      const [s, e] = scenes[i];
+      if (i === n - 1) return { frame: s + (e - s) * Math.min(1, t / 0.85), ch: i };
+      if (t < HOLD) return { frame: s + (e - s) * (t / HOLD), ch: i };
+      const tt = (t - HOLD) / (1 - HOLD);
+      const next = scenes[i + 1][0];
+      return { frame: e + (next - e) * tt, ch: tt < 0.35 ? i : tt > 0.8 ? i + 1 : -1 };
+    };
+
+    let want = 1;
+    let drawn = 0;
+    let W = 0,
+      H = 0,
+      dpr = 1;
+    const resize = () => {
+      dpr = Math.min(devicePixelRatio || 1, 2);
+      W = canvas.clientWidth;
+      H = canvas.clientHeight;
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+      const next = size();
+      if (next !== set && next === 'lg') {
+        // Upgrade to the larger frames on a big screen; keep the small ones drawable meanwhile
+        set = next;
+        frames.fill(null);
+        ready.fill(false);
+        loading = false;
+        loadAll();
+      }
+      drawn = 0;
+      draw();
+    };
+
+    function draw() {
+      // Nearest decoded frame to the one we want
+      let f = -1;
+      for (let d = 0; d <= total; d++) {
+        if (want - d >= 1 && ready[want - d]) {
+          f = want - d;
+          break;
+        }
+        if (want + d <= total && ready[want + d]) {
+          f = want + d;
+          break;
+        }
+      }
+      if (f < 0 || (f === drawn && canvas.dataset.w === String(W))) return;
+      const img = frames[f]!;
+      const iw = img.naturalWidth,
+        ih = img.naturalHeight;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.fillStyle = '#0b0813';
+      ctx.fillRect(0, 0, W, H);
+      let scale: number, dx: number, dy: number;
+      if (W / H >= 1) {
+        scale = Math.max(W / iw, H / ih); // cover
+        dx = (W - iw * scale) / 2;
+        dy = (H - ih * scale) / 2;
+      } else {
+        // Portrait: a wide band across the top, leaving room for the text below
+        scale = Math.max(W / iw, (H * 0.56) / ih);
+        dx = (W - iw * scale) / 2;
+        dy = Math.max(56, H * 0.08);
+      }
+      ctx.drawImage(img, dx, dy, iw * scale, ih * scale);
+      drawn = f;
+      canvas.dataset.w = String(W);
+    }
+
+    let active = -2;
+    let queued = false;
+    const update = () => {
+      queued = false;
+      const r = film.getBoundingClientRect();
+      const span = r.height - innerHeight;
+      const p = Math.min(1, Math.max(0, -r.top / span));
+      const { frame, ch } = map(p);
+      want = Math.round(frame);
+      draw();
+      bar.style.transform = `scaleX(${p})`;
+      hint.classList.toggle('is-gone', p > 0.04);
+      if (ch !== active) {
+        active = ch;
+        chapters.forEach((el, k) => el.classList.toggle('is-active', k === ch));
+        // Keep the rail lit on the last chapter we were in while passing through black
+        if (ch >= 0) dots.forEach((d, k) => d.toggleAttribute('aria-current', k === ch));
+      }
+    };
+    const onScroll = () => {
+      if (!queued) {
+        queued = true;
+        requestAnimationFrame(update);
+      }
+    };
+
+    let listening = false;
+    new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          loadAll();
+          if (!listening) {
+            addEventListener('scroll', onScroll, { passive: true });
+            listening = true;
+            resize();
+            update();
+          }
+        } else if (listening) {
+          removeEventListener('scroll', onScroll);
+          listening = false;
+        }
+      },
+      { rootMargin: '150% 0px' },
+    ).observe(film);
+
+    new ResizeObserver(() => listening && resize()).observe(canvas);
+
+    dots.forEach((dot, i) => dot.addEventListener('click', () => scrollToEl(marks[i])));
+  }
+</script>
+
+<style>
+  /* ---------- Chapter tones ---------- */
+  .film__ch--toxic {
+    --tone: var(--toxic-text);
+    --tone-rgb: 157 0 255;
+  }
+  .film__ch--acid {
+    --tone: var(--acid);
+    --tone-rgb: 57 255 20;
+  }
+  .film__ch--pink {
+    --tone: #ff3d9a;
+    --tone-rgb: 255 0 127;
+  }
+
+  /* ---------- Static fallback (reduced motion / no JS): a stacked storyboard ---------- */
+  .film {
+    position: relative;
+    margin-top: clamp(var(--s-7), 8vw, var(--s-9));
+    outline: none;
+  }
+  .film__mark,
+  .film__canvas,
+  .film__shade,
+  .film__rail,
+  .film__progress,
+  .film__hint {
+    display: none;
+  }
+  .film__chapters {
+    display: grid;
+    gap: var(--s-7);
+    width: min(100% - 2 * var(--gutter, 1rem), 60rem);
+    margin: 0 auto;
+    padding: 0 0 var(--s-9);
+    list-style: none;
+  }
+  .film__still {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid rgb(var(--tone-rgb) / 0.5);
+  }
+  .film__card {
+    padding: var(--s-5) 0 0;
+  }
+  .film__year {
+    display: flex;
+    align-items: baseline;
+    gap: var(--s-3);
+    font-family: var(--font-mono);
+    font-size: var(--fs-xl);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.08em;
+    color: var(--tone);
+    text-shadow: 0 0 12px rgb(var(--tone-rgb) / 0.7);
+  }
+  .film__count {
+    font-size: var(--fs-xs);
+    color: var(--text-muted);
+    text-shadow: none;
+    letter-spacing: 0.1em;
+  }
+  .film__title {
+    margin: var(--s-1) 0 var(--s-3);
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(1.9rem, 1.3rem + 2vw, 3rem);
+    line-height: 1;
+    color: var(--text);
+  }
+  .film__body {
+    max-width: 48ch;
+    color: var(--text);
+    font-size: var(--fs-base);
+  }
+
+  /* ---------- Live film ---------- */
+  .film--live {
+    height: calc((var(--chapters) * 85 + 100) * 1svh);
+    margin-top: var(--s-7);
+  }
+  .film--live .film__mark {
+    display: block;
+    position: absolute;
+    left: 0;
+    width: 1px;
+    height: 1px;
+    /* 20% into each chapter's scroll, so the header offset still lands inside the scene */
+    top: calc((100% - 100svh) * (var(--i) + 0.2) / var(--chapters));
+  }
+  .film--live .film__stage {
+    position: sticky;
+    top: 0;
+    display: grid;
+    place-items: center;
+    height: 100svh;
+    padding: calc(72px + var(--s-3)) var(--s-5) var(--s-7);
+    overflow: hidden;
+  }
+  /* A window sized so the 1924px frames are never stretched much past their native resolution */
+  .film--live .film__frame {
+    position: relative;
+    width: min(100%, 68rem, (100svh - 72px - var(--s-3) - var(--s-7)) * 1924 / 1076);
+    aspect-ratio: 1924 / 1076;
+    overflow: hidden;
+    border: 1px solid rgb(157 0 255 / 0.55);
+    border-radius: 14px;
+    background: var(--velvet-night);
+    box-shadow:
+      0 0 0 1px rgb(57 255 20 / 0.08),
+      0 0 40px rgb(157 0 255 / 0.25),
+      0 30px 60px rgb(0 0 0 / 0.6);
+  }
+  .film--live .film__canvas {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .film--live .film__shade {
+    display: block;
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      linear-gradient(0deg, rgb(11 8 19 / 0.95) 0%, rgb(11 8 19 / 0.65) 28%, transparent 55%),
+      linear-gradient(90deg, rgb(11 8 19 / 0.7) 0%, transparent 45%);
+  }
+  .film--live .film__still {
+    display: none;
+  }
+  .film--live .film__chapters {
+    position: absolute;
+    left: clamp(var(--s-4), 3%, var(--s-6));
+    bottom: clamp(var(--s-4), 5%, var(--s-6));
+    display: grid;
+    width: min(32rem, calc(100% - 25rem));
+    margin: 0;
+    padding: 0;
+  }
+  .film--live .film__ch {
+    grid-area: 1 / 1;
+    align-self: end;
+    opacity: 0;
+    transform: translateY(18px);
+    transition:
+      opacity 260ms var(--ease-in),
+      transform 260ms var(--ease-in);
+  }
+  .film--live .film__ch.is-active {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 500ms var(--ease-out),
+      transform 600ms var(--ease-out);
+  }
+  .film--live .film__card {
+    padding: 0 0 0 var(--s-5);
+    border-left: 2px solid var(--tone);
+    box-shadow: -10px 0 24px -14px rgb(var(--tone-rgb) / 0.9);
+  }
+  .film--live .film__title {
+    font-size: clamp(1.7rem, 1.1rem + 1.6vw, 2.6rem);
+    text-shadow:
+      0 0 18px rgb(var(--tone-rgb) / 0.55),
+      0 2px 12px rgb(0 0 0 / 0.9);
+  }
+  .film--live .film__body {
+    font-size: var(--fs-sm);
+    text-shadow: 0 1px 8px rgb(0 0 0 / 0.95);
+  }
+
+  .film__close {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    min-height: 44px;
+    margin: 0 auto var(--s-5);
+    padding: 0 var(--s-4);
+    border: 1px solid rgb(255 0 127 / 0.6);
+    border-radius: 999px;
+    background: rgb(11 8 19 / 0.75);
+    color: #ff3d9a;
+    font-family: var(--font-ui);
+    font-weight: 600;
+    font-size: var(--fs-xs);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      background-color var(--t-fast) var(--ease-out),
+      box-shadow var(--t-fast) var(--ease-out);
+  }
+  .film__close:hover {
+    background: rgb(255 0 127 / 0.16);
+    box-shadow: 0 0 14px rgb(255 0 127 / 0.45);
+  }
+  .film__close:focus-visible {
+    outline: 2px dashed var(--cyber-pink);
+    outline-offset: 3px;
+  }
+  .film:not(.film--live) .film__close {
+    display: flex;
+  }
+  .film--live .film__close {
+    position: absolute;
+    top: clamp(var(--s-3), 3%, var(--s-5));
+    right: clamp(var(--s-3), 2.5%, var(--s-5));
+    z-index: 2;
+    margin: 0;
+  }
+
+  /* Chapter rail */
+  .film--live .film__rail {
+    display: block;
+    position: absolute;
+    right: clamp(var(--s-3), 2.5%, var(--s-5));
+    bottom: clamp(var(--s-4), 5%, var(--s-6));
+  }
+  .film__rail ol {
+    display: grid;
+    grid-auto-flow: column;
+    gap: var(--s-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .film__dot {
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 52px;
+    min-height: 52px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    transition: color var(--t-fast) var(--ease-out);
+  }
+  .film__dot::after {
+    content: '';
+    width: 10px;
+    height: 10px;
+    border: 1.5px solid rgb(var(--tone-rgb) / 0.8);
+    border-radius: 50%;
+    background: rgb(11 8 19 / 0.7);
+    transition:
+      transform var(--t-med) var(--ease-out),
+      background-color var(--t-med) var(--ease-out),
+      box-shadow var(--t-med) var(--ease-out);
+  }
+  .film__dot:hover {
+    color: var(--text);
+  }
+  .film__dot:hover::after {
+    transform: scale(1.3);
+  }
+  .film__dot[aria-current] {
+    color: var(--tone);
+  }
+  .film__dot[aria-current]::after {
+    background: var(--tone);
+    box-shadow: 0 0 10px rgb(var(--tone-rgb) / 0.9);
+    transform: scale(1.4);
+  }
+  .film__dot:focus-visible {
+    outline: 2px dashed var(--tone);
+    outline-offset: 2px;
+  }
+
+  .film--live .film__progress {
+    display: block;
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 3px;
+    background: rgb(255 255 255 / 0.06);
+  }
+  .film__progress span {
+    display: block;
+    height: 100%;
+    background: linear-gradient(90deg, var(--toxic-purple), var(--acid), var(--cyber-pink));
+    box-shadow: 0 0 10px rgb(57 255 20 / 0.7);
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+  .film--live .film__hint {
+    display: inline-flex;
+    position: absolute;
+    left: 50%;
+    bottom: var(--s-3);
+    translate: -50% 0;
+    align-items: center;
+    gap: var(--s-1);
+    color: var(--text-muted);
+    font-family: var(--font-ui);
+    font-weight: 600;
+    font-size: var(--fs-xs);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    transition: opacity 400ms var(--ease-out);
+    animation: hint-bob 1.8s ease-in-out infinite;
+  }
+  .film__hint.is-gone {
+    opacity: 0;
+  }
+
+  /* Portrait phones: picture band on top, chapter text underneath */
+  @media (max-aspect-ratio: 1/1) {
+    .film--live .film__stage {
+      padding: 0;
+    }
+    .film--live .film__frame {
+      width: 100%;
+      height: 100%;
+      aspect-ratio: auto;
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+    }
+    .film--live .film__close {
+      top: calc(72px + var(--s-3));
+      right: var(--s-4);
+    }
+    .film--live .film__shade {
+      background:
+        linear-gradient(180deg, var(--velvet-night) 0%, transparent 12%),
+        linear-gradient(0deg, var(--velvet-night) 0%, var(--velvet-night) 34%, rgb(11 8 19 / 0.6) 46%, transparent 62%);
+    }
+    .film--live .film__chapters {
+      left: var(--s-4);
+      right: var(--s-4);
+      width: auto;
+      bottom: calc(var(--s-8) + 44px);
+    }
+    .film--live .film__card {
+      padding-left: var(--s-4);
+    }
+    .film--live .film__rail {
+      top: auto;
+      bottom: var(--s-5);
+      left: var(--s-4);
+      right: var(--s-4);
+      translate: none;
+    }
+    .film__rail ol {
+      justify-content: space-between;
+      gap: 0;
+    }
+    .film__dot {
+      gap: 4px;
+      min-width: 44px;
+      font-size: 0.7rem;
+    }
+    .film--live .film__hint {
+      display: none;
+    }
+  }
+
+  @keyframes hint-bob {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(5px);
+    }
+  }
+</style>

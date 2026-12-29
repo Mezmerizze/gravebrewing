@@ -1,0 +1,561 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import AgeGate from '../components/AgeGate.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Icon from '../components/Icon.astro';
+import { beers } from '../data/beers';
+import { beerImages } from '../data/beer-images';
+import tshirtImg from '../assets/merch-tshirt.jpg';
+import tekuImg from '../assets/merch-teku-glass.jpg';
+import logoSkull from '../assets/logo-skull.png';
+
+type Cat = 'beer' | 'merch' | 'glassware' | 'gifts';
+
+interface Product {
+  id: string;
+  name: string;
+  cat: Cat;
+  catLabel: string;
+  meta: string;
+  price: number;
+  color: string;
+  colorRgb: string;
+  img: ImageMetadata;
+  contain?: boolean;
+}
+
+const beerProducts: Product[] = beers.slice(0, 6).map((b) => ({
+  id: `pack-${b.id}`,
+  name: `${b.name} (4-Pack)`,
+  cat: 'beer',
+  catLabel: 'Cold Beer',
+  meta: `${b.style} · ${b.abv}% ABV · 4 × 16oz cans`,
+  price: b.abv >= 8 ? 22 : 18,
+  color: b.color,
+  colorRgb: b.colorRgb,
+  img: beerImages[b.id],
+  contain: true,
+}));
+
+const extraProducts: Product[] = [
+  {
+    id: 'tee-midnight',
+    name: 'Midnight Brew Heavyweight Tee',
+    cat: 'merch',
+    catLabel: 'Merch',
+    meta: '240gsm washed black cotton · screen-printed in Portland',
+    price: 38,
+    color: '#ff007f',
+    colorRgb: '255 0 127',
+    img: tshirtImg,
+  },
+  {
+    id: 'glass-teku',
+    name: 'Necropolis Stemmed Teku Glass',
+    cat: 'glassware',
+    catLabel: 'Glassware',
+    meta: '14oz Italian crystal · acid-green etched skull crest',
+    price: 16,
+    color: '#39ff14',
+    colorRgb: '57 255 20',
+    img: tekuImg,
+  },
+  {
+    id: 'gift-50',
+    name: 'Crypt Digital Gift Card ($50)',
+    cat: 'gifts',
+    catLabel: 'Gift Card',
+    meta: 'Instant email delivery · redeemable on beer & merch',
+    price: 50,
+    color: '#a855f7',
+    colorRgb: '168 85 247',
+    img: logoSkull,
+    contain: true,
+  },
+  {
+    id: 'gift-100',
+    name: 'Coven Digital Gift Card ($100)',
+    cat: 'gifts',
+    catLabel: 'Gift Card',
+    meta: 'Instant email delivery · includes free cold-shipping code',
+    price: 100,
+    color: '#39ff14',
+    colorRgb: '57 255 20',
+    img: logoSkull,
+    contain: true,
+  },
+];
+
+const products: Product[] = [...beerProducts, ...extraProducts];
+---
+
+<Base
+  title="Crypt Shop — Grave Brewing Co."
+  description="Order cold-shipped 4-packs, heavyweight merch, Teku glassware, and digital gift cards directly from Grave Brewing Co."
+>
+  <AgeGate />
+  <Header />
+  <main id="main" class="shop">
+    <div class="container">
+      <header class="shop__head">
+        <a class="shop__back gas-link enter-up" style="--enter-delay:40ms" href="/">
+          <Icon name="arrow-left" size={16} /> Back to home
+        </a>
+        <h1 class="title shop__title melt enter-scale" style="--enter-delay:100ms">Crypt <em>shop</em></h1>
+        <p class="lede enter-up" style="--enter-delay:180ms">
+          Canned within 48 hours and packed cold. Free insulated delivery on 24+ cans across 12 states.
+        </p>
+
+        <div class="shop__bar enter-up" style="--enter-delay:250ms">
+          <div class="shop__filters" role="group" aria-label="Filter products">
+            <button type="button" class="pill is-active" data-cat="all" aria-pressed="true">All</button>
+            <button type="button" class="pill" data-cat="beer" aria-pressed="false">Beer 4-Packs</button>
+            <button type="button" class="pill" data-cat="merch" aria-pressed="false">Merch</button>
+            <button type="button" class="pill" data-cat="glassware" aria-pressed="false">Glassware</button>
+            <button type="button" class="pill" data-cat="gifts" aria-pressed="false">Gift Cards</button>
+          </div>
+          <button type="button" class="btn btn--solid btn--sm shop__cart-btn" data-open-cart>
+            <Icon name="shopping-bag" size={16} /> Cart (<span data-cart-count>0</span>)
+          </button>
+        </div>
+      </header>
+
+      <ul class="products" data-product-list>
+        {
+          products.map((p, i) => (
+            <li
+              class="product reveal"
+              style={`--c:${p.color};--c-rgb:${p.colorRgb};--delay:${(i % 3) * 60}ms`}
+              data-product-cat={p.cat}
+            >
+              <article class="product__card neon-frame">
+                <div class:list={['product__media', { 'product__media--contain': p.contain }]}>
+                  <Image src={p.img} alt={p.name} widths={[320, 560]} sizes="(min-width: 64rem) 22rem, 90vw" />
+                  <span class="product__badge">{p.catLabel}</span>
+                </div>
+                <div class="product__body">
+                  <div class="product__row">
+                    <h2 class="product__name">{p.name}</h2>
+                    <span class="product__price">${p.price}</span>
+                  </div>
+                  <p class="product__meta">{p.meta}</p>
+                  <button
+                    type="button"
+                    class="btn btn--primary btn--sm product__add"
+                    data-add={p.id}
+                    data-name={p.name}
+                    data-price={p.price}
+                  >
+                    <Icon name="shopping-bag" size={15} /> Add to cart
+                  </button>
+                </div>
+              </article>
+            </li>
+          ))
+        }
+      </ul>
+
+      <p class="shop__note reveal">
+        Looking for the full 11-beer lineup and tasting notes? <a class="gas-link" href="/beers">Explore all beers →</a> ·{' '}
+        <a class="gas-link" href="/policies/shipping">Shipping policy</a> · <a class="gas-link" href="/policies/refunds">Refunds</a>
+      </p>
+    </div>
+
+    <dialog class="cart-modal" data-cart-dialog data-lenis-prevent aria-labelledby="cart-title">
+      <div class="cart-box neon-frame neon-frame--pink">
+        <div class="cart-head">
+          <h2 id="cart-title" class="cart-title">Your crypt cart</h2>
+          <button type="button" class="cart-close" data-close-cart aria-label="Close cart">
+            <Icon name="x" size={20} />
+          </button>
+        </div>
+        <ul class="cart-items" data-cart-items></ul>
+        <p class="cart-empty" data-cart-empty>Your cart is empty. Summon a four-pack or some gear.</p>
+        <div class="cart-foot">
+          <div class="cart-total">
+            <span>Subtotal</span>
+            <strong data-cart-total>$0</strong>
+          </div>
+          <button type="button" class="btn btn--primary" data-checkout disabled>Proceed to checkout</button>
+          <p class="cart-msg" data-cart-msg aria-live="polite"></p>
+        </div>
+      </div>
+    </dialog>
+  </main>
+  <Footer />
+</Base>
+
+<script>
+  import { lockScroll } from '../scripts/smooth-scroll';
+
+  interface CartItem {
+    id: string;
+    name: string;
+    price: number;
+    qty: number;
+  }
+
+  const filterBtns = [...document.querySelectorAll<HTMLButtonElement>('[data-cat]')];
+  const cards = [...document.querySelectorAll<HTMLElement>('[data-product-cat]')];
+  const dialog = document.querySelector<HTMLDialogElement>('[data-cart-dialog]');
+  const itemsEl = document.querySelector<HTMLElement>('[data-cart-items]');
+  const emptyEl = document.querySelector<HTMLElement>('[data-cart-empty]');
+  const countEl = document.querySelector<HTMLElement>('[data-cart-count]');
+  const totalEl = document.querySelector<HTMLElement>('[data-cart-total]');
+  const checkoutBtn = document.querySelector<HTMLButtonElement>('[data-checkout]');
+  const msgEl = document.querySelector<HTMLElement>('[data-cart-msg]');
+
+  const cart = new Map<string, CartItem>();
+
+  function applyCat(cat: string, syncUrl = true) {
+    const valid = ['all', 'beer', 'merch', 'glassware', 'gifts'].includes(cat) ? cat : 'all';
+    filterBtns.forEach((b) => {
+      const on = b.dataset.cat === valid;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+    cards.forEach((c) => (c.hidden = valid !== 'all' && c.dataset.productCat !== valid));
+    if (syncUrl) {
+      const url = new URL(location.href);
+      if (valid === 'all') url.searchParams.delete('cat');
+      else url.searchParams.set('cat', valid);
+      history.replaceState(null, '', url);
+    }
+  }
+
+  function renderCart() {
+    const list = [...cart.values()];
+    const count = list.reduce((s, x) => s + x.qty, 0);
+    const total = list.reduce((s, x) => s + x.price * x.qty, 0);
+    if (countEl) countEl.textContent = String(count);
+    if (totalEl) totalEl.textContent = `$${total}`;
+    if (emptyEl) emptyEl.hidden = list.length > 0;
+    if (checkoutBtn) checkoutBtn.disabled = list.length === 0;
+    if (itemsEl) {
+      itemsEl.innerHTML = list
+        .map(
+          (item) => `
+          <li class="cart-item">
+            <div>
+              <strong>${item.name}</strong>
+              <span>$${item.price} each</span>
+            </div>
+            <div class="cart-qty">
+              <button type="button" data-dec="${item.id}" aria-label="Remove one">−</button>
+              <span>${item.qty}</span>
+              <button type="button" data-inc="${item.id}" aria-label="Add one">+</button>
+            </div>
+          </li>`,
+        )
+        .join('');
+    }
+  }
+
+  filterBtns.forEach((b) => b.addEventListener('click', () => applyCat(b.dataset.cat!)));
+
+  document.addEventListener('click', (e) => {
+    const add = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-add]');
+    if (add) {
+      const id = add.dataset.add!;
+      const existing = cart.get(id);
+      if (existing) existing.qty += 1;
+      else cart.set(id, { id, name: add.dataset.name!, price: Number(add.dataset.price), qty: 1 });
+      renderCart();
+      const prev = add.textContent;
+      add.textContent = 'Added ✓';
+      window.setTimeout(() => {
+        add.innerHTML = prev?.includes('Add') ? add.innerHTML : 'Add to cart';
+      }, 900);
+      return;
+    }
+    const inc = (e.target as HTMLElement).closest<HTMLElement>('[data-inc]');
+    if (inc) {
+      const item = cart.get(inc.dataset.inc!);
+      if (item) item.qty += 1;
+      renderCart();
+      return;
+    }
+    const dec = (e.target as HTMLElement).closest<HTMLElement>('[data-dec]');
+    if (dec) {
+      const item = cart.get(dec.dataset.dec!);
+      if (item) {
+        item.qty -= 1;
+        if (item.qty <= 0) cart.delete(item.id);
+      }
+      renderCart();
+    }
+  });
+
+  document.querySelector('[data-open-cart]')?.addEventListener('click', () => {
+    if (!dialog) return;
+    if (msgEl) msgEl.textContent = '';
+    dialog.showModal();
+    lockScroll(true);
+  });
+  document.querySelector('[data-close-cart]')?.addEventListener('click', () => dialog?.close());
+  dialog?.addEventListener('click', (e) => e.target === dialog && dialog.close());
+  dialog?.addEventListener('close', () => lockScroll(false));
+  checkoutBtn?.addEventListener('click', () => {
+    if (msgEl) msgEl.textContent = 'Demo checkout — online ordering opens soon. Must be 21+ to receive beer deliveries.';
+  });
+
+  const initialCat = new URLSearchParams(location.search).get('cat');
+  if (initialCat) applyCat(initialCat, false);
+  renderCart();
+</script>
+
+<style>
+  .shop {
+    padding-block: clamp(7rem, 11vw, 9.5rem) clamp(var(--s-8), 10vw, var(--s-10));
+    background:
+      radial-gradient(ellipse 60% 26rem at 50% 0, rgb(57 255 20 / 0.14), transparent 72%),
+      radial-gradient(ellipse 40% 18rem at 15% 10rem, rgb(157 0 255 / 0.16), transparent 70%),
+      var(--velvet-night);
+  }
+  .shop__head {
+    display: grid;
+    gap: var(--s-4);
+    justify-items: center;
+    text-align: center;
+    margin-bottom: clamp(var(--s-6), 5vw, var(--s-8));
+  }
+  .shop__back {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .shop__title {
+    font-size: var(--fs-3xl);
+    line-height: 0.95;
+  }
+  .shop__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--s-4);
+    margin-top: var(--s-2);
+  }
+  .shop__filters {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--s-2);
+  }
+  .pill {
+    min-height: 42px;
+    padding: 0.45rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: rgb(11 8 19 / 0.8);
+    color: var(--text-muted);
+    font-family: var(--font-ui);
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition:
+      border-color var(--t-fast) var(--ease-out),
+      background-color var(--t-fast) var(--ease-out),
+      color var(--t-fast) var(--ease-out);
+  }
+  .pill.is-active {
+    border-color: var(--acid);
+    background: rgb(57 255 20 / 0.14);
+    color: var(--acid);
+    box-shadow: 0 0 14px rgb(57 255 20 / 0.28);
+  }
+
+  .products {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+    gap: var(--s-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .product__card {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    height: 100%;
+    border-radius: 10px;
+    border-color: rgb(var(--c-rgb) / 0.45);
+    overflow: hidden;
+  }
+  .product__media {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    background: radial-gradient(circle at 50% 55%, rgb(var(--c-rgb) / 0.22), #090612 72%);
+    overflow: hidden;
+  }
+  .product__media :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .product__media--contain :global(img) {
+    object-fit: contain;
+    padding: var(--s-5);
+    filter: drop-shadow(0 14px 18px rgb(0 0 0 / 0.85));
+  }
+  .product__badge {
+    position: absolute;
+    top: var(--s-3);
+    left: var(--s-3);
+    padding: 0.2rem 0.6rem;
+    border: 1px solid rgb(var(--c-rgb) / 0.65);
+    border-radius: 4px;
+    background: rgb(11 8 19 / 0.86);
+    color: var(--c);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .product__body {
+    display: grid;
+    align-content: start;
+    gap: var(--s-3);
+    padding: var(--s-5);
+  }
+  .product__row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--s-3);
+  }
+  .product__name {
+    font-family: var(--font-ui);
+    font-weight: 700;
+    font-size: var(--fs-lg);
+    color: var(--text);
+  }
+  .product__price {
+    font-family: var(--font-mono);
+    font-weight: 600;
+    font-size: var(--fs-lg);
+    color: var(--acid);
+  }
+  .product__meta {
+    font-size: var(--fs-sm);
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+  .product__add {
+    margin-top: auto;
+    width: 100%;
+  }
+  .shop__note {
+    margin-top: var(--s-7);
+    text-align: center;
+    font-size: var(--fs-sm);
+    color: var(--text-muted);
+  }
+
+  /* Cart dialog */
+  .cart-modal {
+    width: min(28rem, 100% - 2rem);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--text);
+  }
+  .cart-modal::backdrop {
+    background: rgb(5 3 10 / 0.82);
+    backdrop-filter: blur(6px);
+  }
+  .cart-box {
+    display: grid;
+    gap: var(--s-4);
+    padding: var(--s-5);
+    border-radius: 10px;
+  }
+  .cart-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .cart-title {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: var(--fs-xl);
+  }
+  .cart-close {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--border);
+    background: rgb(11 8 19 / 0.85);
+    color: var(--text);
+    cursor: pointer;
+  }
+  .cart-items {
+    display: grid;
+    gap: var(--s-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .cart-items :global(.cart-item) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-3);
+    padding-bottom: var(--s-3);
+    border-bottom: 1px dashed var(--border);
+  }
+  .cart-items :global(.cart-item div:first-child) {
+    display: grid;
+    gap: 2px;
+  }
+  .cart-items :global(.cart-item span) {
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    color: var(--text-muted);
+  }
+  .cart-items :global(.cart-qty) {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+  }
+  .cart-items :global(.cart-qty button) {
+    width: 28px;
+    height: 28px;
+    border: 1px solid var(--border);
+    background: rgb(11 8 19 / 0.8);
+    color: var(--acid);
+    cursor: pointer;
+  }
+  .cart-empty {
+    color: var(--text-muted);
+    font-size: var(--fs-sm);
+  }
+  .cart-foot {
+    display: grid;
+    gap: var(--s-3);
+    padding-top: var(--s-3);
+    border-top: 1px solid var(--border);
+  }
+  .cart-total {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: var(--fs-lg);
+  }
+  .cart-total strong {
+    color: var(--acid);
+  }
+  .cart-msg {
+    font-size: var(--fs-xs);
+    color: var(--acid);
+    min-height: 1.4em;
+  }
+</style>

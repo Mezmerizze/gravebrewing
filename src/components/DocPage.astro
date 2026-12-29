@@ -1,0 +1,224 @@
+---
+import Base from '../layouts/Base.astro';
+import AgeGate from './AgeGate.astro';
+import Header from './Header.astro';
+import Footer from './Footer.astro';
+import Icon from './Icon.astro';
+
+interface Props {
+  title: string;
+  heading: string;
+  accent: string;
+  description: string;
+  updated?: string;
+  eyebrow?: string;
+  showPolicyNav?: boolean;
+}
+
+const {
+  title,
+  heading,
+  accent,
+  description,
+  updated = 'November 2026',
+  eyebrow = 'Grave Brewing Co.',
+  showPolicyNav = true,
+} = Astro.props;
+
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const policyLinks = [
+  { label: 'Refund policy', href: '/policies/refunds' },
+  { label: 'Shipping policy', href: '/policies/shipping' },
+  { label: 'Privacy', href: '/policies/privacy' },
+  { label: 'Terms', href: '/policies/terms' },
+  { label: 'Accessibility', href: '/accessibility' },
+];
+---
+
+<Base title={`${title} — Grave Brewing Co.`} description={description}>
+  <AgeGate />
+  <Header />
+  <main id="main" class="doc">
+    <div class="container doc__wrap">
+      <header class="doc__head">
+        <a class="doc__back gas-link enter-up" style="--enter-delay:40ms" href="/">
+          <Icon name="arrow-left" size={16} /> Back to home
+        </a>
+        <p class="doc__eyebrow enter-up" style="--enter-delay:70ms">{eyebrow}</p>
+        <h1 class="title title--pink doc__title melt enter-scale" style="--enter-delay:110ms">
+          {heading} <em>{accent}</em>
+        </h1>
+        <p class="lede enter-up" style="--enter-delay:180ms">{description}</p>
+        <p class="doc__updated enter-up" style="--enter-delay:220ms">Last updated: {updated}</p>
+      </header>
+
+      {
+        showPolicyNav && (
+          <nav class="doc__tabs enter-up" style="--enter-delay:260ms" aria-label="Policies and legal pages">
+            {policyLinks.map((item) => (
+              <a
+                href={item.href}
+                class:list={['doc__tab', { 'is-active': path === item.href }]}
+                aria-current={path === item.href ? 'page' : undefined}
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
+        )
+      }
+
+      <article class="doc__body neon-frame enter-up" style="--enter-delay:320ms">
+        <slot />
+      </article>
+    </div>
+  </main>
+  <Footer />
+</Base>
+
+<style>
+  .doc {
+    padding-block: clamp(7rem, 11vw, 9.5rem) clamp(var(--s-8), 10vw, var(--s-10));
+    background:
+      radial-gradient(ellipse 60% 24rem at 50% 0, rgb(157 0 255 / 0.18), transparent 72%),
+      radial-gradient(ellipse 35% 16rem at 85% 8rem, rgb(57 255 20 / 0.08), transparent 70%),
+      var(--velvet-night);
+  }
+  .doc__wrap {
+    display: grid;
+    gap: var(--s-6);
+    max-width: 56rem;
+  }
+  .doc__head {
+    display: grid;
+    gap: var(--s-3);
+    justify-items: center;
+    text-align: center;
+  }
+  .doc__back {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .doc__eyebrow {
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--acid);
+  }
+  .doc__title {
+    font-size: clamp(2.5rem, 1.6rem + 4vw, 4.5rem);
+    line-height: 0.96;
+  }
+  .doc__updated {
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+
+  .doc__tabs {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--s-2);
+  }
+  .doc__tab {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0.4rem 0.95rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: rgb(11 8 19 / 0.78);
+    color: var(--text-muted);
+    font-family: var(--font-ui);
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition:
+      border-color var(--t-fast) var(--ease-out),
+      color var(--t-fast) var(--ease-out),
+      background-color var(--t-fast) var(--ease-out),
+      box-shadow var(--t-fast) var(--ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .doc__tab:hover {
+      border-color: rgb(57 255 20 / 0.55);
+      color: var(--text);
+    }
+  }
+  .doc__tab.is-active {
+    border-color: var(--acid);
+    background: rgb(57 255 20 / 0.14);
+    color: var(--acid);
+    box-shadow: 0 0 14px rgb(57 255 20 / 0.28);
+  }
+
+  .doc__body {
+    display: grid;
+    gap: var(--s-6);
+    padding: clamp(var(--s-5), 4.5vw, var(--s-8));
+    border-radius: 10px;
+  }
+  .doc__body :global(section) {
+    display: grid;
+    gap: var(--s-3);
+  }
+  .doc__body :global(section + section) {
+    padding-top: var(--s-5);
+    border-top: 1px dashed var(--border);
+  }
+  .doc__body :global(h2) {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(1.45rem, 1.15rem + 1vw, 1.95rem);
+    color: var(--text);
+    text-shadow: 0 0 14px rgb(157 0 255 / 0.45);
+  }
+  .doc__body :global(p) {
+    color: var(--text-muted);
+    line-height: 1.7;
+  }
+  .doc__body :global(ul) {
+    display: grid;
+    gap: var(--s-2);
+    margin: 0;
+    padding-left: 1.25rem;
+    color: var(--text-muted);
+    line-height: 1.65;
+  }
+  .doc__body :global(li::marker) {
+    color: var(--acid);
+  }
+  .doc__body :global(strong) {
+    color: var(--text);
+    font-weight: 600;
+  }
+  .doc__body :global(a:not(.btn)) {
+    color: var(--acid);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+  .doc__body :global(.doc__callout) {
+    padding: var(--s-4) var(--s-5);
+    border: 1px solid rgb(255 0 127 / 0.45);
+    border-radius: 8px;
+    background: rgb(255 0 127 / 0.08);
+    color: var(--text);
+  }
+  .doc__body :global(.doc__actions) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+    margin-top: var(--s-2);
+  }
+</style>

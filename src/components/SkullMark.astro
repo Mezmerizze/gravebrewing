@@ -1,0 +1,41 @@
+---
+/**
+ * Grave Brewing Co. logo.
+ * variant="full"  — skull with the curved "Grave Brewing Co." lettering (footer, finale, age gate)
+ * variant="mark"  — skull only, for small sizes where the lettering would be illegible (header)
+ * `size` is the rendered width in px. Decorative by default; wrap in a labelled link when it navigates.
+ */
+import { Image } from 'astro:assets';
+import logoFull from '../assets/logo-full.png';
+import logoSkull from '../assets/logo-skull.png';
+
+interface Props {
+  size?: number;
+  variant?: 'full' | 'mark';
+  class?: string;
+  eager?: boolean;
+}
+const { size = 40, variant = 'full', class: className, eager = false } = Astro.props;
+const src = variant === 'mark' ? logoSkull : logoFull;
+const height = Math.round((size * src.height) / src.width);
+---
+
+<Image
+  src={src}
+  alt=""
+  width={size}
+  height={height}
+  densities={[1, 2, 3]}
+  format="webp"
+  loading={eager ? 'eager' : 'lazy'}
+  class:list={['skull-mark', className]}
+  aria-hidden="true"
+/>
+
+<style>
+  .skull-mark {
+    display: block;
+    height: auto;
+    filter: drop-shadow(0 0 3px rgb(57 255 20 / 0.55)) drop-shadow(0 0 14px rgb(157 0 255 / 0.35));
+  }
+</style>

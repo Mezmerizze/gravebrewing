@@ -1,0 +1,242 @@
+---
+import { Picture } from 'astro:assets';
+import Icon from './Icon.astro';
+import tavernImg from '../assets/crypt-cask-tavern.webp';
+import { links } from '../data/site';
+
+// PLACEHOLDER figures — replace with real distribution numbers
+const channels = [
+  {
+    icon: 'truck',
+    title: 'Online shop',
+    body: 'Shipped cold to 12 states. Free delivery on 24 cans or more.',
+    cta: 'Shop online',
+    href: links.shopBeer,
+  },
+  {
+    icon: 'store',
+    title: 'Bottle shops & grocers',
+    body: 'Four-packs in 300+ independent shops across the Pacific Northwest.',
+    cta: 'Find a stockist',
+    href: `${links.stockists}?type=shop`,
+  },
+  {
+    icon: 'beer',
+    title: 'On draft',
+    body: 'Poured at bars and restaurants with questionable taste in décor and impeccable taste in beer.',
+    cta: 'Find a bar',
+    href: `${links.stockists}?type=bar`,
+  },
+] as const;
+
+const promises = ['Canned within 48 hours', 'Shipped cold', 'Brewed in Portland'];
+---
+
+<section class="hq" id="stockists" aria-labelledby="stockists-title">
+  <div class="hq__bg" aria-hidden="true">
+    <Picture src={tavernImg} formats={['avif', 'webp']} widths={[640, 1024]} sizes="100vw" alt="" />
+  </div>
+
+  <div class="container hq__inner">
+    <div class="hq__copy reveal reveal--left">
+      <h2 id="stockists-title" class="title title--pink melt">Find a can <em>near you</em></h2>
+      <p class="lede">
+        Our cans escape the brewery every week. Order online, hunt them down in your local bottle shop, or find Grave on
+        draft at a bar that knows what it's doing.
+      </p>
+      <ul class="hq__badges">
+        {promises.map((b) => <li>{b}</li>)}
+      </ul>
+      <div class="hq__actions">
+        <a class="btn btn--solid" href={links.stockists}>
+          <Icon name="map-pin" /> Find a stockist
+        </a>
+      </div>
+    </div>
+
+    <article class="hq__card neon-frame reveal reveal--right" style="--delay:80ms" aria-labelledby="where-title">
+      <h3 id="where-title" class="hq__name">Where to buy</h3>
+      <ul class="channels">
+        {
+          channels.map((c, i) => (
+            <li class="channel reveal" style={`--delay:${140 + i * 70}ms`}>
+              <span class="channel__icon" aria-hidden="true">
+                <Icon name={c.icon} size={22} />
+              </span>
+              <div>
+                <h4 class="channel__title">{c.title}</h4>
+                <p class="channel__body">{c.body}</p>
+                <a class="channel__link gas-link" href={c.href}>
+                  {c.cta} <Icon name="arrow-right" size={16} />
+                </a>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="hq__trade">
+        Run a shop or a bar? <a class="gas-link" href={links.trade}>Stock Grave Brewing</a>
+      </p>
+    </article>
+  </div>
+</section>
+
+<style>
+  .hq {
+    position: relative;
+    display: grid;
+    align-items: center;
+    min-height: min(100svh, 52rem);
+    padding-block: var(--s-10);
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .hq__bg {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+  }
+  .hq__bg :global(picture),
+  .hq__bg :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 40%;
+  }
+  .hq__bg::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(90deg, rgb(11 8 19 / 0.95) 0%, rgb(11 8 19 / 0.78) 45%, rgb(11 8 19 / 0.45) 100%),
+      linear-gradient(180deg, var(--velvet-night) 0%, transparent 16%, transparent 84%, var(--velvet-night) 100%);
+  }
+  .hq__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    gap: clamp(var(--s-6), 5vw, var(--s-9));
+    align-items: center;
+  }
+  .hq__copy {
+    display: grid;
+    gap: var(--s-5);
+  }
+  .hq__copy .lede {
+    color: var(--text);
+  }
+  .hq__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+  }
+  .hq__badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .hq__badges li {
+    padding: 0.2rem 0.6rem;
+    border: 1px solid var(--cyber-pink);
+    color: #ff3d9a;
+    font-family: var(--font-ui);
+    font-weight: 600;
+    font-size: var(--fs-xs);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .hq__card {
+    display: grid;
+    gap: var(--s-5);
+    padding: var(--s-6);
+    background: rgb(11 8 19 / 0.88);
+  }
+  .hq__name {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: var(--fs-xl);
+    line-height: 1.05;
+    text-shadow: 0 0 14px rgb(57 255 20 / 0.5);
+  }
+  .channels {
+    display: grid;
+    gap: var(--s-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .channel {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--s-4);
+    align-items: start;
+    padding-bottom: var(--s-5);
+    border-bottom: 1px dashed var(--border);
+  }
+  .channel:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+  .channel__icon {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid rgb(57 255 20 / 0.5);
+    color: var(--acid);
+    box-shadow: 0 0 12px rgb(57 255 20 / 0.2);
+  }
+  .channel__title {
+    font-family: var(--font-ui);
+    font-weight: 700;
+    font-size: var(--fs-base);
+    letter-spacing: 0.04em;
+    color: var(--text);
+  }
+  .channel__body {
+    margin-top: var(--s-1);
+    color: var(--text-muted);
+    font-size: var(--fs-sm);
+  }
+  .channel__link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    min-height: 44px;
+    font-family: var(--font-ui);
+    font-weight: 600;
+    font-size: var(--fs-xs);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--acid);
+  }
+  .hq__trade {
+    padding-top: var(--s-4);
+    border-top: 1px solid var(--border);
+    color: var(--text-muted);
+    font-size: var(--fs-sm);
+  }
+  .hq__trade a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: #ff3d9a;
+    font-weight: 600;
+  }
+
+  @media (max-width: 56rem) {
+    .hq {
+      padding-block: var(--s-9);
+    }
+    .hq__inner {
+      grid-template-columns: 1fr;
+    }
+    .hq__bg::after {
+      background: linear-gradient(180deg, var(--velvet-night) 0%, rgb(11 8 19 / 0.78) 25%, rgb(11 8 19 / 0.9) 100%);
+    }
+  }
+</style>

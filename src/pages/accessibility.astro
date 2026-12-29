@@ -1,0 +1,39 @@
+---
+import DocPage from '../components/DocPage.astro';
+import { brand } from '../data/site';
+---
+
+<DocPage
+  title="Accessibility"
+  heading="Accessibility"
+  accent="statement"
+  description="The crypt is open to everyone of legal drinking age. Here is how we keep this site usable for all visitors."
+>
+  <section>
+    <h2>Our commitment</h2>
+    <p>
+      {brand.name} is committed to making our digital experience accessible and inclusive, aiming to meet or exceed{' '}
+      <strong>WCAG 2.1 Level AA</strong> guidelines across desktop and mobile devices.
+    </p>
+  </section>
+
+  <section>
+    <h2>Built-in accessibility features</h2>
+    <ul>
+      <li><strong>Keyboard navigation:</strong> Every interactive control — including the navigation menu, beer cemetery carousel, Poison Match quiz (<code>1</code>/<code>2</code>/<code>3</code> keys), stockist map pins, and preview dialogs — is operable via keyboard with high-contrast <code>:focus-visible</code> outlines.</li>
+      <li><strong>Skip link &amp; landmarks:</strong> A skip-to-content link at the top of every page jumps straight past the navigation to <code>#main</code>, supported by semantic HTML landmarks and ARIA labels.</li>
+      <li><strong>Reduced motion support:</strong> Enabling <em>Reduce motion</em> in your OS settings disables parallax movement, 3D idle animations, smooth-scroll hijacking, and decorative flickers across the entire site.</li>
+      <li><strong>Progressive enhancement:</strong> Interactive 3D WebGL scenes (the cauldron and merch rail) degrade cleanly to accessible HTML/CSS interfaces when WebGL is unavailable.</li>
+      <li><strong>Contrast &amp; typography:</strong> Body copy, buttons, and neon accents are tuned for legibility against dark backgrounds, with scalable responsive type sizes.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Report an issue</h2>
+    <div class="doc__callout">
+      If you encounter an accessibility barrier or need assistance placing an order, please email{' '}
+      <a href={`mailto:${brand.email}`}>{brand.email}</a> with the page URL and a short description. We take every
+      report seriously and will work to resolve it promptly.
+    </div>
+  </section>
+</DocPage>

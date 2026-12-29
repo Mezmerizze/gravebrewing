@@ -1,0 +1,53 @@
+---
+import DocPage from '../../components/DocPage.astro';
+import Icon from '../../components/Icon.astro';
+import { brand, links } from '../../data/site';
+---
+
+<DocPage
+  title="Distributors & trade"
+  heading="Distributors &"
+  accent="trade"
+  eyebrow="Wholesale & Cold Chain"
+  description="Stocking Grave Brewing in 300+ independent bottle shops, grocers, and draft bars across the Pacific Northwest and beyond."
+  showPolicyNav={false}
+>
+  <section>
+    <h2>Regional distribution network</h2>
+    <p>
+      Every keg and four-pack leaves our Portland production brewery cold-stored and date-stamped within 48 hours of
+      packaging. We partner with craft-focused, temperature-controlled distributors who respect hop freshness.
+    </p>
+    <ul>
+      <li><strong>Oregon &amp; SW Washington:</strong> Self-distributed directly from 666 Ossuary Row (weekly cold van routes).</li>
+      <li><strong>Washington &amp; Idaho:</strong> Pacific Crypt Craft Distribution — Seattle, Tacoma, Spokane, Boise.</li>
+      <li><strong>Northern &amp; Southern California:</strong> Nightshade Beverage Co. — Bay Area, Los Angeles, San Diego.</li>
+      <li><strong>Mountain &amp; East Coast drops:</strong> Quarterly small-batch allocations to CO, AZ, NV, NY, VA, and PA.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Wholesale formats</h2>
+    <ul>
+      <li><strong>16oz cans:</strong> 24-can cases (six 4-packs), cold-chain only, core year-round lineup + monthly limited drops.</li>
+      <li><strong>Draft kegs:</strong> 1/6 bbl (5.16 gal) and 1/2 bbl (15.5 gal) Sankey D couplers, rotated weekly.</li>
+      <li><strong>POS &amp; glassware:</strong> Custom neon tap handles, coasters, and branded Teku glassware available for draft accounts.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Open a wholesale account</h2>
+    <div class="doc__callout">
+      Run a bottle shop, grocer, or bar? Email <a href={`mailto:${brand.tradeEmail}`}>{brand.tradeEmail}</a> with your
+      venue name, city, and license details for current pricing and availability sheets.
+    </div>
+    <div class="doc__actions">
+      <a class="btn btn--primary" href={links.trade}>
+        <Icon name="mail" size={18} /> Email trade desk
+      </a>
+      <a class="btn btn--solid" href="/stockists">
+        <Icon name="map-pin" size={18} /> View stockist map
+      </a>
+    </div>
+  </section>
+</DocPage>

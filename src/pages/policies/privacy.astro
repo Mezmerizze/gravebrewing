@@ -1,0 +1,45 @@
+---
+import DocPage from '../../components/DocPage.astro';
+import { brand } from '../../data/site';
+---
+
+<DocPage
+  title="Privacy policy"
+  heading="Privacy"
+  accent="policy"
+  description="Plain-English privacy from Grave Brewing Co. Your data stays in our crypt — never sold to the living."
+>
+  <section>
+    <h2>What we collect</h2>
+    <ul>
+      <li><strong>Coven newsletter:</strong> Only the email address you voluntarily enter to receive monthly drop alerts.</li>
+      <li><strong>Orders &amp; age verification:</strong> Name, shipping address, contact email, and 21+ verification details needed to legally fulfill and deliver alcohol orders.</li>
+      <li><strong>Local browser storage:</strong> We store a single local flag (<code>gb-age-ok</code>) in your browser's <code>localStorage</code> so you don't have to re-confirm your age on every page visit.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>How we use it</h2>
+    <p>
+      We use your information strictly to process orders, comply with state alcohol shipping laws, answer trade or press
+      enquiries, and send the monthly Coven email if you opted in. We <strong>never sell, rent, or trade</strong> your
+      personal data to third-party brokers or ad networks.
+    </p>
+  </section>
+
+  <section>
+    <h2>Unsubscribing &amp; data deletion</h2>
+    <p>
+      Every Coven email includes a one-click unsubscribe link. You can also request a copy of your data or ask us to
+      permanently erase it at any time by emailing <a href={`mailto:${brand.email}`}>{brand.email}</a>.
+    </p>
+  </section>
+
+  <section>
+    <h2>Security &amp; age restriction</h2>
+    <p>
+      This website is intended exclusively for adults of legal drinking age (21+ in the United States). We do not
+      knowingly collect information from anyone under 21.
+    </p>
+  </section>
+</DocPage>

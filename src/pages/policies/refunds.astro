@@ -1,0 +1,53 @@
+---
+import DocPage from '../../components/DocPage.astro';
+import { brand } from '../../data/site';
+---
+
+<DocPage
+  title="Refund policy"
+  heading="Refund"
+  accent="policy"
+  description="Damaged cans, warm deliveries, or merch that doesn't fit — here's how we make it right."
+>
+  <section>
+    <h2>Beer &amp; cold-chain guarantee</h2>
+    <p>
+      Because alcohol cannot legally be returned once delivered, we don't accept physical returns on beer. That said,
+      every four-pack leaves our Portland cellar cold and fresh — if your shipment arrives damaged, leaking, frozen, or
+      otherwise cursed in transit, we'll replace it or refund you in full.
+    </p>
+    <ul>
+      <li><strong>Report within 7 days of delivery:</strong> Email us with your order number and a quick photo of the damaged cans or box.</li>
+      <li><strong>No hoops:</strong> We ship a replacement case on the next cold-chain dispatch or issue a 100% refund to your original payment method within 3–5 business days.</li>
+      <li><strong>Missed adult signature:</strong> Orders returned to our brewery after three failed 21+ delivery attempts can be reshipped (carrier reship fee applies) or refunded minus original shipping.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Merch &amp; glassware returns</h2>
+    <p>
+      Unworn, unwashed apparel and unused glassware can be returned or exchanged within <strong>30 days</strong> of delivery.
+    </p>
+    <ul>
+      <li>Items must be in original condition with tags or protective glassware packaging intact.</li>
+      <li>Free size exchanges on tees, hoodies, and caps while stock lasts.</li>
+      <li>Broken Teku glass in transit? Send a photo within 7 days and we'll dispatch a fresh glass immediately at no cost.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Gift cards &amp; limited drops</h2>
+    <p>
+      Digital gift cards are non-refundable once redeemed. Limited small-batch drops are eligible for damage replacements
+      while inventory remains, or a full refund if the batch has already sold out.
+    </p>
+  </section>
+
+  <section>
+    <h2>How to start a claim</h2>
+    <div class="doc__callout">
+      Email <a href={`mailto:${brand.email}`}>{brand.email}</a> with your order number and a brief note. Our crypt
+      crew replies within one business day.
+    </div>
+  </section>
+</DocPage>

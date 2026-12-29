@@ -1,0 +1,83 @@
+---
+import Base from "../layouts/Base.astro";
+import AgeGate from "../components/AgeGate.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import StoryFilm from "../components/StoryFilm.astro";
+import Icon from "../components/Icon.astro";
+---
+
+<Base
+  title="Our story — Grave Brewing Co."
+  description="How a jar of wild yeast sealed beneath Portland in 1887 became Grave Brewing Co. The story in six chapters."
+>
+  <AgeGate />
+  <Header />
+  <main id="main" class="saga">
+    <header class="saga__head container">
+      <h1
+        class="title title--pink saga__title melt enter-scale"
+        style="--enter-delay:100ms"
+      >
+        Our <em>story</em>
+      </h1>
+      <p class="lede enter-up" style="--enter-delay:200ms">
+        Six chapters, from a monk’s sealed jars in 1887 to cans on doorsteps in
+        twelve states. Scroll to descend.
+      </p>
+    </header>
+
+    <StoryFilm />
+
+    <section class="saga__end container" aria-labelledby="saga-end-title">
+      <h2 id="saga-end-title" class="title melt reveal">
+        The crypt is <em>open</em>
+      </h2>
+      <p class="lede reveal" style="--delay:80ms">
+        The same 1887 yeast is in every can we brew today. Meet what it has
+        raised.
+      </p>
+      <a class="btn btn--pink reveal" style="--delay:160ms" href="/beers">
+        Meet the beers <Icon name="arrow-right" />
+      </a>
+    </section>
+  </main>
+  <Footer />
+</Base>
+
+<style>
+  .saga {
+    /* clip, not hidden: hidden would make this a scroll container and break the sticky film stage */
+    overflow: clip;
+    background:
+      radial-gradient(
+        ellipse 60% 26rem at 50% 0,
+        rgb(255 0 127 / 0.14),
+        transparent 70%
+      ),
+      radial-gradient(
+        ellipse 40% 18rem at 12% 8rem,
+        rgb(157 0 255 / 0.14),
+        transparent 70%
+      ),
+      var(--velvet-night);
+  }
+  .saga__head {
+    display: grid;
+    gap: var(--s-4);
+    justify-items: center;
+    padding-top: clamp(7rem, 12vw, 10rem);
+    text-align: center;
+  }
+  .saga__title {
+    font-size: var(--fs-3xl);
+    line-height: 0.95;
+  }
+  .saga__end {
+    display: grid;
+    gap: var(--s-5);
+    justify-items: center;
+    padding-block: clamp(var(--s-8), 10vw, var(--s-10));
+    text-align: center;
+  }
+</style>

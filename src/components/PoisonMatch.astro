@@ -1,0 +1,726 @@
+---
+import { getImage, Picture } from 'astro:assets';
+import { beers } from '../data/beers';
+import logoSkullSrc from '../assets/logo-skull.png';
+import bonfireBg from '../assets/ritual-bonfire-bg.jpg';
+
+const logoSkull = await getImage({ src: logoSkullSrc, width: 240, format: 'webp' });
+
+const beerData = beers.map(({ id, name, style, abv, color, colorRgb, textColor, tagline }) => ({
+  id,
+  name,
+  style,
+  abv,
+  color,
+  colorRgb,
+  textColor,
+  tagline,
+}));
+---
+
+<section class="section match" id="match" aria-labelledby="match-title">
+  <div class="match__bg" aria-hidden="true">
+    <Picture src={bonfireBg} formats={['avif', 'webp']} widths={[800, 1400, 2000]} sizes="100vw" alt="" />
+  </div>
+
+  <div class="container match__stage">
+    <header class="section-head section-head--center reveal">
+      <h2 id="match-title" class="title melt">Which brew <em>haunts</em> you?</h2>
+      <p class="lede">
+        Four stages. Three ingredients each. Throw one in the cauldron and see which beer rises from the brew.
+      </p>
+    </header>
+
+    <!-- three.js cauldron: centered right over the ritual bonfire. Hidden until WebGL is up; the quiz works without it. -->
+    <div class="brew reveal" data-brew data-logo={logoSkull.src} aria-hidden="true">
+      <canvas data-brew-canvas></canvas>
+    </div>
+
+    <div class="altar-dock reveal" data-arcade data-state="idle" data-beers={JSON.stringify(beerData)}>
+      <div class="altar-dock__body" data-screen tabindex="-1">
+        <!-- start state (rendered server-side so it works before JS) -->
+        <div class="start">
+          <p class="start__copy">Step up to the bonfire. Answer four taste questions to summon your match from the crypt.</p>
+          <button type="button" class="btn btn--solid start__btn" data-start>Begin the ritual</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { scrollToEl } from '../scripts/smooth-scroll';
+  import type { Ingredient } from '../scripts/poison-ingredients';
+  type BeerId = string;
+  interface BeerLite {
+    id: BeerId;
+    name: string;
+    style: string;
+    abv: number;
+    color: string;
+    colorRgb: string;
+    textColor: string;
+    tagline: string;
+  }
+  interface Option {
+    label: string;
+    hint: string;
+    /** The 3D ingredient that stands for this answer in the cauldron scene */
+    kind: Ingredient;
+    /** Its glow and splash colour */
+    ink: string;
+    /** How strongly this answer points at each beer (ids from src/data/beers.ts) */
+    w: Partial<Record<BeerId, number>>;
+  }
+  interface Stage {
+    title: string;
+    options: Option[];
+  }
+
+  const STAGES: Stage[] = [
+    {
+      title: 'Choose your bite',
+      options: [
+        {
+          label: 'Bitter & resinous',
+          hint: 'Pine sap, citrus pith',
+          kind: 'hop',
+          ink: '#39ff14',
+          w: { 'cryptic-juice': 3, 'hallowed-haze': 3, nightmare: 3, 'dead-shogun': 1 },
+        },
+        {
+          label: 'Smooth & roasty',
+          hint: 'Coffee, cocoa, char',
+          kind: 'coffee',
+          ink: '#ffb347',
+          w: { 'dead-canter': 3, 'graveyard-shift': 3, krampusnacht: 3, 'ghoulish-brew': 2 },
+        },
+        {
+          label: 'Tart & electric',
+          hint: 'Puckering and juicy',
+          kind: 'lemon',
+          ink: '#ff007f',
+          w: { 'acid-reign': 3, 'acid-splash': 3, boneshaker: 2 },
+        },
+      ],
+    },
+    {
+      title: 'What’s in the cauldron?',
+      options: [
+        {
+          label: 'Tropical fruit',
+          hint: 'Mango, passionfruit, citrus',
+          kind: 'pineapple',
+          ink: '#e6ff00',
+          w: { 'cryptic-juice': 2, 'hallowed-haze': 2, nightmare: 1, 'acid-splash': 1, boneshaker: 1 },
+        },
+        {
+          label: 'Dark sweets',
+          hint: 'Chocolate, vanilla, oak',
+          kind: 'chocolate',
+          ink: '#a855f7',
+          w: { 'dead-canter': 2, krampusnacht: 2, 'ghoulish-brew': 2, 'graveyard-shift': 1 },
+        },
+        {
+          label: 'Berries & salt',
+          hint: 'Raspberry, sea breeze',
+          kind: 'raspberry',
+          ink: '#ff3d9a',
+          w: { 'acid-reign': 2, 'acid-splash': 2, boneshaker: 2, 'dead-shogun': 1 },
+        },
+      ],
+    },
+    {
+      title: 'How hard do you haunt?',
+      options: [
+        {
+          label: 'Session ghost',
+          hint: 'Keep it light, under 6%',
+          kind: 'ghost',
+          ink: '#00e5ff',
+          w: { 'ghoulish-brew': 2, 'dead-shogun': 2, boneshaker: 2 },
+        },
+        {
+          label: 'Restless spirit',
+          hint: 'A proper kick, 6–8%',
+          kind: 'wisp',
+          ink: '#c98bff',
+          w: { 'cryptic-juice': 2, 'acid-reign': 2, 'acid-splash': 2, 'dead-canter': 2, krampusnacht: 2 },
+        },
+        {
+          label: 'Full lich',
+          hint: 'Past 8% and still climbing',
+          kind: 'skull',
+          ink: '#ff007f',
+          w: { nightmare: 3, 'hallowed-haze': 2, 'graveyard-shift': 2, krampusnacht: 1 },
+        },
+      ],
+    },
+    {
+      title: 'Pick your ritual',
+      options: [
+        {
+          label: 'Bonfire & wings',
+          hint: 'Loud, crowded, spicy',
+          kind: 'chilli',
+          ink: '#ff6b00',
+          w: { 'cryptic-juice': 2, nightmare: 2, 'dead-shogun': 2, 'hallowed-haze': 1 },
+        },
+        {
+          label: 'One candle, slow sips',
+          hint: 'Fireside and contemplative',
+          kind: 'candle',
+          ink: '#ffb347',
+          w: { 'dead-canter': 2, 'graveyard-shift': 2, krampusnacht: 2, 'ghoulish-brew': 1 },
+        },
+        {
+          label: 'Midnight beach',
+          hint: 'Ice-cold and salty air',
+          kind: 'moon',
+          ink: '#00e5ff',
+          w: { boneshaker: 2, 'acid-splash': 2, 'acid-reign': 2, 'dead-shogun': 1 },
+        },
+      ],
+    },
+  ];
+
+  const root = document.querySelector<HTMLElement>('[data-arcade]');
+  if (root) {
+    const beers: BeerLite[] = JSON.parse(root.dataset.beers ?? '[]');
+    const screen = root.querySelector<HTMLElement>('[data-screen]')!;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    let stage = -1;
+    let scores: Record<string, number> = {};
+    let busy = false; // an ingredient is in the air
+    let matched: BeerLite | null = null;
+    let scene: import('../scripts/poison-cauldron').Cauldron | null = null;
+
+    const maxFor = (id: BeerId) =>
+      STAGES.reduce((sum, s) => sum + Math.max(...s.options.map((o) => o.w[id] ?? 0)), 0);
+
+    const esc = (s: string) =>
+      s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+
+    function syncState() {
+      root.dataset.state = stage < 0 ? 'idle' : stage >= STAGES.length ? 'result' : 'play';
+    }
+
+    function renderStage() {
+      const s = STAGES[stage];
+      const keys = ['1', '2', '3'];
+      syncState();
+      screen.innerHTML = `
+        <div class="q q--enter">
+          <h3 class="q__title" tabindex="-1">${esc(s.title)}</h3>
+          <ul class="q__options">
+            ${s.options
+              .map(
+                (o, i) => `
+              <li style="--i:${i};--ink:${o.ink}"><button type="button" class="opt" data-opt="${i}">
+                <span class="opt__key" aria-hidden="true">${keys[i]}</span>
+                <span class="opt__text"><span class="opt__label">${esc(o.label)}</span><span class="opt__hint">${esc(o.hint)}</span></span>
+              </button></li>`,
+              )
+              .join('')}
+          </ul>
+        </div>`;
+      screen.querySelector<HTMLElement>('.q__title')?.focus({ preventScroll: true });
+      scene?.showStage(s.options.map((o) => ({ kind: o.kind, color: o.ink })));
+    }
+
+    function renderResult() {
+      const share = (b: BeerLite) => (scores[b.id] ?? 0) / (maxFor(b.id) || 1);
+      // Best fit first: the beer that got the biggest share of the points it could have earned
+      const ranked = [...beers].sort((a, b) => share(b) - share(a) || (scores[b.id] ?? 0) - (scores[a.id] ?? 0));
+      const top = ranked[0];
+      const pct = Math.round(share(top) * 100);
+      matched = top;
+      syncState();
+      scene?.result(top);
+      screen.innerHTML = `
+        <div class="result result--enter" style="--beer:${top.color};--beer-rgb:${top.colorRgb};--beer-text:${top.textColor}">
+          <p class="result__flash">Your poison is</p>
+          <div class="result__can" aria-hidden="true"><span></span></div>
+          <h3 class="result__name" tabindex="-1">${esc(top.name)}</h3>
+          <p class="result__style">${esc(top.style)} · ${top.abv}% ABV</p>
+          <div class="result__meter" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="Soul match">
+            <span style="--pct:${pct}%"></span>
+          </div>
+          <p class="result__pct">${pct}% soul match</p>
+          <p class="result__tag">${esc(top.tagline)}</p>
+          <div class="result__actions">
+            <button type="button" class="btn btn--solid btn--sm" data-reveal="${top.id}">See it in the cemetery</button>
+            <button type="button" class="btn btn--pink btn--sm" data-restart>Brew again</button>
+          </div>
+        </div>`;
+      screen.querySelector<HTMLElement>('.result__name')?.focus({ preventScroll: true });
+    }
+
+    function renderStart() {
+      stage = -1;
+      scores = {};
+      matched = null;
+      scene?.reset();
+      syncState();
+    }
+
+    function choose(i: number) {
+      const opt = STAGES[stage]?.options[i];
+      if (!opt || busy) return;
+      busy = true;
+      scene?.pick(i);
+      const q = screen.querySelector<HTMLElement>('.q');
+      const btn = screen.querySelector<HTMLElement>(`[data-opt="${i}"]`);
+      btn?.classList.add('is-picked');
+      q?.classList.add('q--leave');
+      for (const [id, w] of Object.entries(opt.w)) scores[id] = (scores[id] ?? 0) + (w ?? 0);
+      const advance = () => {
+        busy = false;
+        stage += 1;
+        if (stage >= STAGES.length) renderResult();
+        else renderStage();
+      };
+      window.setTimeout(advance, reduce.matches ? 0 : 170);
+    }
+
+    root.addEventListener('click', (e) => {
+      const t = (e.target as HTMLElement).closest<HTMLElement>('[data-start],[data-opt],[data-restart],[data-reveal]');
+      if (!t) return;
+      if (t.matches('[data-start],[data-restart]')) {
+        renderStart();
+        stage = 0;
+        renderStage();
+      } else if (t.matches('[data-opt]')) {
+        choose(Number(t.dataset.opt));
+      } else if (t.matches('[data-reveal]')) {
+        window.dispatchEvent(new CustomEvent('gb:select-beer', { detail: t.dataset.reveal }));
+        const brews = document.getElementById('brews');
+        if (brews) scrollToEl(brews);
+      }
+    });
+
+    /* ---------- The cauldron scene (three.js), loaded when the section gets close ---------- */
+    const section = root.closest<HTMLElement>('section')!;
+    const brewWrap = section.querySelector<HTMLElement>('[data-brew]')!;
+    const optButtons = () => [...screen.querySelectorAll<HTMLElement>('[data-opt]')];
+    // Pointing at an answer lights up its ingredient, and the other way round
+    const hotFrom = (e: Event) => Number((e.target as HTMLElement).closest<HTMLElement>('[data-opt]')?.dataset.opt ?? -1);
+    screen.addEventListener('pointerover', (e) => scene?.highlight(hotFrom(e)));
+    screen.addEventListener('focusin', (e) => scene?.highlight(hotFrom(e)));
+    screen.addEventListener('pointerleave', () => scene?.highlight(-1));
+
+    const near = new IntersectionObserver(
+      async ([entry]) => {
+        if (!entry.isIntersecting) return;
+        near.disconnect();
+        try {
+          section.classList.add('match--gl'); // give the canvas its box before the scene measures it
+          const { createCauldron } = await import('../scripts/poison-cauldron');
+          const made = await createCauldron({
+            wrap: brewWrap,
+            canvas: brewWrap.querySelector('canvas')!,
+            logo: brewWrap.dataset.logo!,
+            reduceMotion: reduce.matches,
+            onPick: choose,
+            onHover: (i) => optButtons().forEach((b, j) => b.classList.toggle('is-hot', j === i)),
+          });
+          scene = made;
+          section.classList.add('is-brewing');
+          // Catch up if the visitor already started playing
+          if (matched) made.result(matched);
+          else if (stage >= 0 && stage < STAGES.length) made.showStage(STAGES[stage].options.map((o) => ({ kind: o.kind, color: o.ink })));
+        } catch (err) {
+          section.classList.remove('match--gl');
+          console.info('Poison match: running without the 3D cauldron.', err);
+        }
+      },
+      { rootMargin: '900px 0px' },
+    );
+    near.observe(section);
+
+    // Number keys answer while focus is inside the dock
+    root.addEventListener('keydown', (e) => {
+      if (stage < 0 || stage >= STAGES.length) return;
+      const idx = ['1', '2', '3'].indexOf(e.key);
+      if (idx >= 0) {
+        e.preventDefault();
+        choose(idx);
+      }
+    });
+  }
+</script>
+
+<style>
+  .match {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    min-height: min(100svh, 58rem);
+    display: grid;
+    align-items: center;
+    padding-block: clamp(var(--s-8), 9vw, var(--s-10));
+    background: var(--velvet-night);
+  }
+  .match__bg {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+  .match__bg :global(picture),
+  .match__bg :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 58%;
+  }
+  /* Softly blend top/bottom into neighbouring sections and keep center copy crisp over the bonfire */
+  .match__bg::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 58% 55% at 50% 48%, rgb(11 8 19 / 0.25) 0%, rgb(11 8 19 / 0.62) 72%, rgb(11 8 19 / 0.84) 100%),
+      linear-gradient(180deg, var(--velvet-night) 0%, rgb(11 8 19 / 0.55) 16%, rgb(11 8 19 / 0.18) 46%, rgb(11 8 19 / 0.72) 82%, var(--velvet-night) 100%);
+  }
+
+  .match__stage {
+    display: grid;
+    justify-items: center;
+    gap: var(--s-4);
+  }
+  .match__stage > .section-head {
+    margin-bottom: 0;
+  }
+  .match__stage > .section-head .lede {
+    color: var(--text);
+    text-shadow: 0 2px 14px rgb(0 0 0 / 0.9);
+  }
+
+  /* ---------- Centered 3D cauldron perched over the bonfire ---------- */
+  .brew {
+    display: none;
+  }
+  .match--gl .brew {
+    position: relative;
+    display: block;
+    width: min(100%, 38rem);
+    aspect-ratio: 16 / 10;
+    max-height: 23rem;
+    margin-block: -0.75rem -1.25rem;
+    opacity: 0;
+    transition: opacity 600ms var(--ease-out);
+  }
+  .match--gl.is-brewing .brew {
+    opacity: 1;
+  }
+  .brew::before {
+    content: '';
+    position: absolute;
+    inset: 60% 18% 0;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgb(255 110 26 / 0.26), transparent 72%);
+    pointer-events: none;
+  }
+  .brew canvas {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: pan-y;
+  }
+  /* The 3D can rising from the cauldron replaces the flat one in the dock */
+  .match--gl.is-brewing .altar-dock__body :global(.result__can) {
+    display: none;
+  }
+
+  /* ---------- Centered ritual dock (replaces the old side arcade cabinet) ---------- */
+  .altar-dock {
+    position: relative;
+    width: min(100%, 54rem);
+    border: 1px solid rgb(57 255 20 / 0.35);
+    border-radius: 14px;
+    background: linear-gradient(180deg, rgb(14 10 24 / 0.84), rgb(11 8 19 / 0.9));
+    backdrop-filter: blur(12px);
+    box-shadow:
+      0 18px 50px rgb(0 0 0 / 0.65),
+      0 0 28px rgb(157 0 255 / 0.18),
+      inset 0 0 24px rgb(57 255 20 / 0.05);
+    transition: border-color var(--t-med) var(--ease-out);
+  }
+  .altar-dock[data-state='idle'] {
+    width: min(100%, 34rem);
+  }
+  .altar-dock[data-state='result'] {
+    width: min(100%, 40rem);
+    border-color: rgb(255 0 127 / 0.5);
+  }
+
+  .altar-dock__body {
+    display: grid;
+    padding: clamp(var(--s-4), 3vw, var(--s-6));
+    outline: none;
+  }
+
+  /* Start state */
+  .start {
+    display: grid;
+    justify-items: center;
+    gap: var(--s-4);
+    text-align: center;
+  }
+  .start__copy {
+    max-width: 38ch;
+    color: var(--text-muted);
+    font-size: var(--fs-base);
+  }
+
+  /* Question stages (rendered by script, hence :global) */
+  .altar-dock__body :global(.q) {
+    display: grid;
+    gap: var(--s-4);
+    justify-items: center;
+    transition:
+      opacity 150ms var(--ease-out),
+      transform 150ms var(--ease-out);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .altar-dock__body :global(.q--enter) {
+      animation: q-in 240ms var(--ease-out) backwards;
+    }
+    .altar-dock__body :global(.q--enter .q__options li) {
+      animation: opt-in 240ms var(--ease-out) calc(var(--i, 0) * 35ms) backwards;
+    }
+    .altar-dock__body :global(.q--leave) {
+      opacity: 0;
+      transform: translate3d(0, -8px, 0);
+      pointer-events: none;
+    }
+    .altar-dock__body :global(.q--leave .opt:not(.is-picked)) {
+      opacity: 0.35;
+    }
+    .altar-dock__body :global(.result--enter) {
+      animation: result-in 320ms var(--ease-out) backwards;
+    }
+  }
+  .altar-dock__body :global(.q__title) {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(1.75rem, 1.3rem + 1.5vw, 2.4rem);
+    color: var(--text);
+    text-align: center;
+    text-shadow: 0 0 16px rgb(157 0 255 / 0.8);
+    outline: none;
+  }
+  .altar-dock__body :global(.q__options) {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .altar-dock__body :global(.opt) {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--s-2);
+    width: 100%;
+    height: 100%;
+    min-height: 7.25rem;
+    padding: var(--s-4) var(--s-3);
+    border: 1px solid color-mix(in srgb, var(--ink, var(--acid)) 38%, transparent);
+    border-radius: 10px;
+    background: rgb(11 8 19 / 0.72);
+    text-align: center;
+    cursor: pointer;
+    transition:
+      border-color var(--t-fast) var(--ease-out),
+      background-color var(--t-fast) var(--ease-out),
+      box-shadow var(--t-fast) var(--ease-out),
+      opacity var(--t-fast) var(--ease-out),
+      transform var(--t-fast) var(--ease-out);
+  }
+  .altar-dock__body :global(.opt:active) {
+    transform: scale(0.97);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .altar-dock__body :global(.opt:hover) {
+      border-color: var(--ink, var(--acid));
+      background: color-mix(in srgb, var(--ink, var(--acid)) 12%, rgb(11 8 19 / 0.82));
+      box-shadow: 0 0 18px color-mix(in srgb, var(--ink, var(--acid)) 38%, transparent);
+      transform: translateY(-4px);
+    }
+    .altar-dock__body :global(.opt:hover .opt__key) {
+      background: var(--ink, var(--acid));
+      color: var(--velvet-night);
+    }
+  }
+  .altar-dock__body :global(.opt:focus-visible),
+  .altar-dock__body :global(.opt.is-hot) {
+    border-color: var(--ink, var(--acid));
+    background: color-mix(in srgb, var(--ink, var(--acid)) 12%, rgb(11 8 19 / 0.82));
+    box-shadow: 0 0 18px color-mix(in srgb, var(--ink, var(--acid)) 38%, transparent);
+    transform: translateY(-4px);
+  }
+  .altar-dock__body :global(.opt:focus-visible .opt__key),
+  .altar-dock__body :global(.opt.is-hot .opt__key) {
+    background: var(--ink, var(--acid));
+    color: var(--velvet-night);
+  }
+  .altar-dock__body :global(.opt.is-picked) {
+    border-color: var(--cyber-pink);
+    background: rgb(255 0 127 / 0.22);
+    box-shadow: var(--glow-pink);
+    transform: scale(0.97);
+  }
+  .altar-dock__body :global(.opt__key) {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 1.9rem;
+    height: 1.9rem;
+    border: 1px solid var(--ink, var(--acid));
+    border-radius: 4px;
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    color: var(--ink, var(--acid));
+    transition: background-color var(--t-fast), color var(--t-fast);
+  }
+  .altar-dock__body :global(.opt__text) {
+    display: grid;
+    gap: 2px;
+  }
+  .altar-dock__body :global(.opt__label) {
+    font-weight: 600;
+    font-size: var(--fs-base);
+    color: var(--text);
+  }
+  .altar-dock__body :global(.opt__hint) {
+    font-size: var(--fs-xs);
+    color: var(--text-muted);
+    line-height: 1.35;
+  }
+
+  /* Result state */
+  .altar-dock__body :global(.result) {
+    display: grid;
+    justify-items: center;
+    gap: var(--s-3);
+    text-align: center;
+  }
+  .altar-dock__body :global(.result__flash) {
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--beer-text);
+  }
+  .altar-dock__body :global(.result__can) {
+    width: 64px;
+    height: 112px;
+    border-radius: 10px / 6px;
+    background:
+      linear-gradient(90deg, rgb(0 0 0 / 0.7), transparent 30%, rgb(255 255 255 / 0.25) 40%, transparent 55%, rgb(0 0 0 / 0.7)),
+      linear-gradient(180deg, #cfcad8 0 6%, var(--beer) 6% 94%, #8d8798 94%);
+    box-shadow:
+      0 0 20px rgb(var(--beer-rgb) / 0.8),
+      0 0 60px rgb(var(--beer-rgb) / 0.4);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .altar-dock__body :global(.result__can) {
+      animation: rise 600ms var(--ease-out);
+    }
+  }
+  .altar-dock__body :global(.result__name) {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(2.25rem, 1.8rem + 2.5vw, 3.6rem);
+    color: var(--text);
+    text-shadow:
+      0 0 2px #fff,
+      0 0 18px rgb(var(--beer-rgb) / 0.9),
+      0 0 50px rgb(var(--beer-rgb) / 0.5);
+    outline: none;
+  }
+  .altar-dock__body :global(.result__style) {
+    font-family: var(--font-mono);
+    font-size: var(--fs-sm);
+    color: var(--text-muted);
+  }
+  .altar-dock__body :global(.result__meter) {
+    width: min(100%, 20rem);
+    height: 10px;
+    border: 1px solid rgb(var(--beer-rgb) / 0.6);
+  }
+  .altar-dock__body :global(.result__meter span) {
+    display: block;
+    width: var(--pct);
+    height: 100%;
+    background: var(--beer);
+    box-shadow: 0 0 12px rgb(var(--beer-rgb) / 0.8);
+    transform-origin: left;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .altar-dock__body :global(.result__meter span) {
+      animation: fill 600ms var(--ease-out) 120ms both;
+    }
+  }
+  .altar-dock__body :global(.result__pct) {
+    font-family: var(--font-mono);
+    font-size: var(--fs-sm);
+    color: var(--beer-text);
+  }
+  .altar-dock__body :global(.result__tag) {
+    max-width: 42ch;
+    color: var(--text-muted);
+  }
+  .altar-dock__body :global(.result__actions) {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--s-3);
+    margin-top: var(--s-2);
+  }
+
+  @keyframes q-in {
+    from { opacity: 0; transform: translate3d(0, 10px, 0); }
+    to { opacity: 1; transform: translate3d(0, 0, 0); }
+  }
+  @keyframes opt-in {
+    from { opacity: 0; transform: translate3d(0, 10px, 0); }
+    to { opacity: 1; transform: translate3d(0, 0, 0); }
+  }
+  @keyframes result-in {
+    from { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.96); }
+    to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  }
+  @keyframes rise {
+    from { transform: translateY(20px) scale(0.92); opacity: 0; }
+  }
+  @keyframes fill {
+    from { transform: scaleX(0); }
+  }
+
+  @media (max-width: 46rem) {
+    .match--gl .brew {
+      aspect-ratio: 4 / 3;
+      max-height: 17rem;
+      margin-block: 0;
+    }
+    .altar-dock__body :global(.q__options) {
+      grid-template-columns: 1fr;
+    }
+    .altar-dock__body :global(.opt) {
+      flex-direction: row;
+      justify-content: flex-start;
+      min-height: 4rem;
+      padding: var(--s-3) var(--s-4);
+      text-align: left;
+    }
+  }
+</style>

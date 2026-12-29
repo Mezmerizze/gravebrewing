@@ -1,0 +1,156 @@
+---
+import { Picture } from 'astro:assets';
+import Icon from './Icon.astro';
+import monkImg from '../assets/lore-monk-transparent.webp';
+
+// How we brew (these used to be a separate "Aged in the crypt" section)
+const facts = [
+  'Brewed in small 30-barrel batches, after midnight',
+  'Our 1887 house yeast, still alive and still hungry',
+  'Stouts laid to rest in bourbon barrels for 14 months',
+  'Canned within 48 hours of leaving the tank',
+];
+
+---
+
+<section class="section lore" id="lore" aria-labelledby="lore-title">
+  <div class="container">
+    <div class="story">
+      <figure class="story__art reveal" data-lore-art aria-hidden="true">
+        <Picture
+          src={monkImg}
+          formats={['avif', 'webp']}
+          widths={[360, 600, 1024]}
+          sizes="(max-width: 768px) 300px, 460px"
+          alt="Skeletal monk brewer seated on beer barrels reading an ancient glowing brewing grimoire"
+          class="story__art-img"
+        />
+        <figcaption class="sr-only">Skeletal monk brewer seated on barrels reading an ancient tome.</figcaption>
+      </figure>
+
+      <div class="story__body reveal" style="--delay:100ms">
+        <h2 id="lore-title" class="title title--pink melt">Our <em>story</em></h2>
+        <p class="lede">
+          In 2014 we cracked open a forgotten cellar beneath a condemned mortuary on Ossuary Row. Inside: clay jars of
+          wild yeast, sealed in 1887 and somehow still alive. We've been brewing with it ever since.
+        </p>
+        <ul class="story__facts">
+          {
+            facts.map((f, i) => (
+              <li class="reveal" style={`--delay:${140 + i * 60}ms`}>
+                <Icon name="check" size={18} />
+                {f}
+              </li>
+            ))
+          }
+        </ul>
+        <a class="btn btn--pink" href="/story">
+          Descend into the lore
+          <Icon name="arrow-right" />
+        </a>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+<script>
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  /* ---------- Gentle scroll rotation on the monk illustration ---------- */
+  const art = document.querySelector<HTMLElement>('[data-lore-art]');
+  if (art && !reduce.matches) {
+    let ticking = false;
+    const onScroll = () => {
+      if (!ticking) {
+        requestAnimationFrame(() => {
+          const rect = art.getBoundingClientRect();
+          if (rect.bottom > -200 && rect.top < innerHeight + 200) {
+            const progress = (innerHeight * 0.5 - rect.top) / innerHeight;
+            art.style.setProperty('--scroll-rot', `${Math.max(-8, Math.min(8, progress * 8.5)).toFixed(2)}deg`);
+          }
+          ticking = false;
+        });
+        ticking = true;
+      }
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+  }
+</script>
+
+<style>
+  .lore {
+    position: relative;
+    /* clip, not hidden: hidden would make this a scroll container and break the sticky film stage */
+    overflow: clip;
+    background:
+      radial-gradient(ellipse 50% 40% at 15% 12%, rgb(57 255 20 / 0.1), transparent 70%),
+      radial-gradient(ellipse 50% 40% at 85% 8%, rgb(157 0 255 / 0.12), transparent 70%),
+      linear-gradient(180deg, var(--velvet-night), var(--dead-charcoal) 12%, var(--velvet-night));
+    padding-block: clamp(var(--s-7), 10vh, var(--s-9));
+  }
+  .story {
+    display: grid;
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.15fr);
+    gap: clamp(var(--s-6), 6vw, var(--s-9));
+    align-items: center;
+    max-width: 68rem;
+    margin-inline: auto;
+  }
+  .story__body {
+    display: grid;
+    justify-items: start;
+    text-align: left;
+    gap: var(--s-5);
+  }
+  .story__facts {
+    display: grid;
+    gap: var(--s-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .story__facts li {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--s-3);
+  }
+  .story__facts :global(svg) {
+    flex: none;
+    margin-top: 0.2em;
+    color: var(--acid);
+  }
+  .story__art {
+    margin: 0;
+    max-width: 32rem;
+    width: 100%;
+    justify-self: center;
+    transform: rotate(var(--scroll-rot, 0deg));
+    transition:
+      transform 140ms ease-out,
+      filter var(--t-med) var(--ease-out);
+    will-change: transform;
+    filter: drop-shadow(0 15px 35px rgb(0 0 0 / 0.8)) drop-shadow(0 0 25px rgb(57 255 20 / 0.22));
+  }
+  .story__art:hover {
+    filter: drop-shadow(0 20px 45px rgb(0 0 0 / 0.9)) drop-shadow(0 0 35px rgb(57 255 20 / 0.45))
+      drop-shadow(0 0 50px rgb(157 0 255 / 0.3));
+  }
+  .story__art :global(picture),
+  .story__art :global(.story__art-img) {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  @media (max-width: 56rem) {
+    .story {
+      grid-template-columns: 1fr;
+    }
+    .story__art {
+      max-width: 20rem;
+      margin-inline: auto;
+    }
+  }
+
+</style>

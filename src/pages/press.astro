@@ -1,0 +1,147 @@
+---
+import { Image } from 'astro:assets';
+import DocPage from '../components/DocPage.astro';
+import Icon from '../components/Icon.astro';
+import { brand } from '../data/site';
+import logoFull from '../assets/logo-full.png';
+import logoSkull from '../assets/logo-skull.png';
+
+const swatches = [
+  { name: 'Acid Slime', hex: '#39FF14' },
+  { name: 'Cyber Pink', hex: '#FF007F' },
+  { name: 'Toxic Violet', hex: '#9D00FF' },
+  { name: 'Velvet Night', hex: '#0B0813' },
+];
+---
+
+<DocPage
+  title="Press kit"
+  heading="Press"
+  accent="kit"
+  eyebrow="Media & Brand Assets"
+  description="Official logos, brewery boilerplate, key facts, and brand palette for journalists, podcasts, and stockists."
+  showPolicyNav={false}
+>
+  <section>
+    <h2>Boilerplate</h2>
+    <p>
+      Founded in 2014 in Portland, Oregon, <strong>{brand.name}</strong> brews small-batch hazy IPAs, kettle sours, and
+      bourbon barrel-aged stouts fermented with a wild house yeast strain discovered sealed in clay jars beneath an
+      1887 mortuary on Ossuary Row. Canned within 48 hours and shipped cold to 12 states, Grave Brewing is poured in
+      300+ independent bottle shops and bars across the Pacific Northwest.
+    </p>
+  </section>
+
+  <section>
+    <h2>Fast facts</h2>
+    <ul>
+      <li><strong>Founded:</strong> 2014 · Portland, Oregon ({brand.street})</li>
+      <li><strong>House yeast:</strong> Wild 1887 Ossuary Well strain</li>
+      <li><strong>Batch size:</strong> 30-barrel small-batch production brewery</li>
+      <li><strong>Footprint:</strong> 300+ independent stockists · direct cold shipping to 12 US states</li>
+      <li><strong>Flagship brews:</strong> Cryptic Juice (Hazy IPA), Acid Reign (Sour IPA), Ghoulish Brew (Dark Ale), Nightmare (Imperial Stout)</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Official brand marks</h2>
+    <div class="press-logos">
+      <figure class="press-logo">
+        <Image src={logoFull} alt="Grave Brewing Co. full wordmark logo" width={360} />
+        <figcaption>Primary Wordmark (PNG)</figcaption>
+      </figure>
+      <figure class="press-logo">
+        <Image src={logoSkull} alt="Grave Brewing Co. skull emblem" width={180} />
+        <figcaption>Skull Mark (PNG)</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>Color palette</h2>
+    <ul class="press-swatches">
+      {
+        swatches.map((s) => (
+          <li>
+            <span class="swatch" style={`background:${s.hex}`} aria-hidden="true" />
+            <strong>{s.name}</strong>
+            <code>{s.hex}</code>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section>
+    <h2>Media enquiries</h2>
+    <div class="doc__callout">
+      Need high-res can photography, interviews, or tasting samples? Contact{' '}
+      <a href={`mailto:${brand.pressEmail}`}>{brand.pressEmail}</a>.
+    </div>
+    <div class="doc__actions">
+      <a class="btn btn--primary" href={`mailto:${brand.pressEmail}?subject=Press%20Enquiry%20—%20Grave%20Brewing`}>
+        <Icon name="mail" size={18} /> Contact press desk
+      </a>
+      <a class="btn btn--solid" href="/story">
+        Read our story <Icon name="arrow-right" size={18} />
+      </a>
+    </div>
+  </section>
+</DocPage>
+
+<style>
+  .press-logos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: var(--s-4);
+  }
+  .press-logo {
+    margin: 0;
+    display: grid;
+    place-items: center;
+    gap: var(--s-3);
+    padding: var(--s-5);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: rgb(7 5 12 / 0.85);
+  }
+  .press-logo :global(img) {
+    max-height: 7rem;
+    width: auto;
+    object-fit: contain;
+  }
+  .press-logo figcaption {
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .press-swatches {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    gap: var(--s-3);
+    list-style: none !important;
+    padding: 0 !important;
+  }
+  .press-swatches li {
+    display: grid;
+    gap: 4px;
+    padding: var(--s-3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: rgb(11 8 19 / 0.7);
+  }
+  .swatch {
+    display: block;
+    height: 2.25rem;
+    border-radius: 4px;
+    border: 1px solid rgb(255 255 255 / 0.14);
+    margin-bottom: 4px;
+  }
+  .press-swatches code {
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    color: var(--text-dim);
+  }
+</style>

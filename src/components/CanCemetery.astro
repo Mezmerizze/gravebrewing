@@ -1,0 +1,1306 @@
+---
+import { Picture } from 'astro:assets';
+import { beers, flavorLabels, type FlavorKey } from '../data/beers';
+import Icon from './Icon.astro';
+import { links } from '../data/site';
+import crypticJuiceImg from '../assets/can-cryptic-juice.webp';
+import acidReignImg from '../assets/can-acid-reign.webp';
+import acidSplashImg from '../assets/can-acid-splash.webp';
+import ghoulishBrewImg from '../assets/can-ghoulish-brew.webp';
+import deadShogunImg from '../assets/can-dead-shogun.webp';
+import deadCanterImg from '../assets/can-dead-canter.webp';
+import boneshakerImg from '../assets/can-boneshaker.webp';
+import graveyardShiftImg from '../assets/can-graveyard-shift.webp';
+import hallowedHazeImg from '../assets/can-hallowed-haze.webp';
+import krampusnachtImg from '../assets/can-krampusnacht.webp';
+import nightmareImg from '../assets/can-nightmare.webp';
+import trioImg from '../assets/cans-trio.webp';
+import altarImg from '../assets/cathedral-altar.jpg';
+
+const flavorKeys = Object.keys(flavorLabels) as FlavorKey[];
+
+const beerImages: Record<string, typeof crypticJuiceImg> = {
+  'cryptic-juice': crypticJuiceImg,
+  'acid-reign': acidReignImg,
+  'acid-splash': acidSplashImg,
+  'ghoulish-brew': ghoulishBrewImg,
+  'dead-shogun': deadShogunImg,
+  'dead-canter': deadCanterImg,
+  'boneshaker': boneshakerImg,
+  'graveyard-shift': graveyardShiftImg,
+  'hallowed-haze': hallowedHazeImg,
+  'krampusnacht': krampusnachtImg,
+  'nightmare': nightmareImg,
+};
+
+const beerArtworkNotes: Record<string, string> = {
+  'cryptic-juice':
+    'Melting psychedelic skull with hypnotic spiral eyes spewing radioactive green and magenta hop nectar, surrounded by carnivorous pitcher plants, reaching vines, and ancient gravestones.',
+  'acid-reign':
+    'Ancient skeletal monarch crowned in bone and thorns seated on a gothic stone throne, flanked by iron crypt gates and swirling toxic purple mist.',
+  'acid-splash':
+    'Mohawk punk rock skeleton in studded leather vest splashing through glowing neon pink and acid green radioactive hazard sludge.',
+  'ghoulish-brew':
+    'Hooded undead alchemist stirring a boiling gothic cauldron brimming with glowing lime elixir among mausoleums and twisted thorn briars.',
+  'dead-shogun':
+    'Spectral samurai warrior in lacquered battle armor brandishing a flaming katana blade before moonlit pagodas, cherry blossoms, and torii gates.',
+  'dead-canter':
+    'Skeletal phantom steed with glowing toxic green mane galloping at full speed through an ancient graveyard under a violet sky.',
+  'boneshaker':
+    'Punk rock skeleton rocking out on an unholy drum kit crafted from ancient bone barrels and tombstones under neon pink and lime lightning strikes.',
+  'graveyard-shift':
+    'Skeleton gravedigger with cap and overalls holding a glowing lantern and spade, surrounded by moonlit headstones, wheelbarrows of fresh stout, and a boiling green cauldron.',
+  'hallowed-haze':
+    'Hooded gothic lich in tattered robes raising a glowing chalice of sacred green ectoplasm, encircled by glowing rune tombstones, thorny briars, and arched cathedral vaults.',
+  'krampusnacht':
+    'Horned Krampus demon with chains, brass cowbells, and birch switch leaping through snow and flames while skeletal minions carry sacks of burning coals under an icy frozen arch.',
+  'nightmare':
+    'Horrific multi-eyed Eldritch nightmare entity emerging from a dimensional vortex of swirling neon magenta and radioactive lime slime deep within an ancient twisted forest.',
+};
+---
+
+
+<section class="section cemetery" id="brews" aria-labelledby="brews-title">
+
+  <div class="container">
+    <div class="section-row reveal">
+      <header class="section-head">
+        <h2 id="brews-title" class="title melt">Our <em>brews</em></h2>
+        <p class="lede">
+          Step up to the altar. Eleven brews raised from the dead — click through to meet each one, or tap a can to inspect its label.
+        </p>
+      </header>
+      <div class="section-row__actions">
+        <button type="button" class="btn btn--sm btn--pink" data-open-trio>
+          <Icon name="beer" size={16} /> View Lineup
+        </button>
+        <a class="section-row__link gas-link" href="#range">
+          Full lineup <Icon name="chevron-down" size={18} />
+        </a>
+      </div>
+    </div>
+
+
+    <div class="cemetery__body" data-cemetery>
+      <div
+        class="altar reveal"
+        data-altar
+        role="region"
+        aria-roledescription="carousel"
+        aria-label="Signature beers"
+        style={`--puff-rgb:${beers[0].colorRgb}`}
+      >
+        <div class="altar__bg" aria-hidden="true">
+          <Picture
+            src={altarImg}
+            formats={['avif', 'webp']}
+            widths={[768, 1280, 1920, 2752]}
+            sizes="100vw"
+            alt=""
+            class="altar__img"
+          />
+        </div>
+        <div class="altar__puff" aria-hidden="true" data-puff></div>
+
+        {
+          beers.map((beer, i) => (
+            <div
+              class="offering"
+              role="group"
+              aria-roledescription="slide"
+              aria-label={`${i + 1} of ${beers.length}: ${beer.name}`}
+              data-slide={i}
+              data-active={i === 0 ? 'true' : 'false'}
+              inert={i !== 0}
+              style={`--beer:${beer.color};--beer-rgb:${beer.colorRgb};--beer-text:${beer.textColor}`}
+            >
+              <span class="offering__halo" aria-hidden="true" />
+              <span class="offering__smoke" aria-hidden="true">
+                <span class="smoke__field">
+                  <i /><i /><i /><i /><i /><i /><i />
+                </span>
+              </span>
+              <span class="offering__pool" aria-hidden="true" />
+              <button
+                type="button"
+                class="offering__can"
+                data-inspect={i}
+                data-beer-name={beer.name}
+                data-beer-style={beer.style}
+                data-beer-desc={beerArtworkNotes[beer.id]}
+                data-img-src={beerImages[beer.id].src}
+                aria-label={`Inspect the ${beer.name} label artwork`}
+              >
+                <Picture
+                  src={beerImages[beer.id]}
+                  formats={['avif', 'webp']}
+                  widths={[320, 460, 640]}
+                  sizes="(max-width: 720px) 60vw, 380px"
+                  alt=""
+                  loading={i === 0 ? 'eager' : 'lazy'}
+                />
+              </button>
+            </div>
+          ))
+        }
+
+        <button class="btn btn--solid altar__arrow altar__arrow--prev" type="button" data-step="-1" aria-label="Previous beer">
+          <Icon name="chevron-left" size={28} />
+        </button>
+        <button class="btn btn--solid altar__arrow altar__arrow--next" type="button" data-step="1" aria-label="Next beer">
+          <Icon name="chevron-right" size={28} />
+        </button>
+
+        <div class="altar__pips" role="tablist" aria-label="Choose a beer">
+          {
+            beers.map((beer, i) => (
+              <button
+                class="pip"
+                type="button"
+                role="tab"
+                id={`tab-${beer.id}`}
+                aria-controls={`panel-${beer.id}`}
+                aria-selected={i === 0 ? 'true' : 'false'}
+                tabindex={i === 0 ? 0 : -1}
+                data-tab={i}
+                style={`--beer:${beer.color};--beer-rgb:${beer.colorRgb}`}
+              >
+                <Icon name="skull" size={18} class="pip__skull" />
+                <span class="sr-only">{beer.name}</span>
+              </button>
+            ))
+          }
+        </div>
+      </div>
+
+
+      {
+        beers.map((beer, i) => (
+          <article
+            class="panel neon-frame hud-corners"
+            role="tabpanel"
+            id={`panel-${beer.id}`}
+            aria-labelledby={`tab-${beer.id}`}
+            hidden={i !== 0}
+            data-panel={i}
+            style={`--beer:${beer.color};--beer-rgb:${beer.colorRgb};--beer-text:${beer.textColor};--c:${beer.color}`}
+          >
+            <div class="panel__lead">
+              <p class="panel__style">{beer.style}</p>
+              <h3 class="panel__name">{beer.name}</h3>
+              <p class="panel__tagline">{beer.tagline}</p>
+
+              <dl class="panel__stats">
+                <div>
+                  <dt>ABV</dt>
+                  <dd>{beer.abv}%</dd>
+                </div>
+                <div>
+                  <dt>IBU</dt>
+                  <dd>{beer.ibu}</dd>
+                </div>
+                <div>
+                  <dt>Format</dt>
+                  <dd class="panel__format">{beer.format}</dd>
+                </div>
+              </dl>
+
+              <div class="panel__actions">
+                <button type="button" class="btn btn--sm btn--solid" data-inspect-btn={i}>
+                  <Icon name="zoom-in" size={16} /> Inspect Label
+                </button>
+                <a class="btn btn--sm btn--pink" href={links.shopBeer}>
+                  <Icon name="shopping-bag" size={16} /> Order cans
+                </a>
+              </div>
+            </div>
+
+            <div class="panel__detail">
+              <ul class="meters" aria-label="Flavor profile">
+                {flavorKeys.map((k) => (
+                  <li class="meter">
+                    <span class="meter__label">{flavorLabels[k]}</span>
+                    <span class="meter__bar" aria-hidden="true">
+                      {Array.from({ length: 5 }, (_, n) => (
+                        <span class:list={['meter__seg', { 'is-on': n < beer.flavor[k] }]} />
+                      ))}
+                    </span>
+                    <span class="sr-only">{beer.flavor[k]} out of 5</span>
+                  </li>
+                ))}
+              </ul>
+
+              <ul class="notes" aria-label="Tasting notes">
+                {beer.notes.map((n) => (
+                  <li>{n}</li>
+                ))}
+              </ul>
+              <p class="panel__pair">
+                <span>Pairs with</span> {beer.pairing}
+              </p>
+            </div>
+          </article>
+        ))
+      }
+      <p class="sr-only" aria-live="polite" data-live></p>
+    </div>
+  </div>
+
+  <!-- Artwork Inspection Lightbox Dialog -->
+  <dialog class="lightbox" id="art-lightbox" aria-labelledby="lightbox-title" data-lenis-prevent>
+    <div class="lightbox__backdrop" data-lightbox-close></div>
+    <div class="lightbox__box hud-corners">
+      <button type="button" class="lightbox__close icon-btn" data-lightbox-close aria-label="Close artwork inspector">
+        <Icon name="x" size={24} />
+      </button>
+
+      <div class="lightbox__content">
+        <div class="lightbox__image-wrap">
+          <img id="lightbox-img" src={crypticJuiceImg.src} alt="" class="lightbox__img" loading="lazy" />
+        </div>
+        <div class="lightbox__meta">
+          <p class="lightbox__eyebrow" id="lightbox-eyebrow">Neon Necromancy Artwork</p>
+          <h3 class="lightbox__title" id="lightbox-title">Beer Name</h3>
+          <p class="lightbox__desc" id="lightbox-desc"></p>
+          <div class="lightbox__hints">
+            <span class="badge"><Icon name="search" size={12} /> Hidden details</span>
+            <span>Roots, bats, skeletal vines &amp; hop crowns woven into the artwork</span>
+          </div>
+          <div class="lightbox__nav">
+            <button type="button" class="btn btn--sm btn--solid" data-lightbox-prev>
+              <Icon name="chevron-left" size={16} /> Previous Can
+            </button>
+            <button type="button" class="btn btn--sm btn--pink" data-lightbox-next>
+              Next Can <Icon name="chevron-right" size={16} />
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Trio Showcase Dialog -->
+  <dialog class="lightbox" id="trio-lightbox" aria-labelledby="trio-title" data-lenis-prevent>
+    <div class="lightbox__backdrop" data-trio-close></div>
+    <div class="lightbox__box lightbox__box--wide hud-corners">
+      <button type="button" class="lightbox__close icon-btn" data-trio-close aria-label="Close lineup showcase">
+        <Icon name="x" size={24} />
+      </button>
+      <div class="lightbox__content lightbox__content--stack">
+        <div class="lightbox__image-wrap lightbox__image-wrap--pan">
+          <Picture
+            src={trioImg}
+            formats={['avif', 'webp']}
+            widths={[640, 1024, 1376]}
+            sizes="(max-width: 1024px) 100vw, 1200px"
+            alt="Grave Brewing craft beer can lineup"
+            class="lightbox__img"
+          />
+        </div>
+        <div class="lightbox__meta lightbox__meta--row">
+          <div>
+            <p class="lightbox__eyebrow">The Can Lineup</p>
+            <h3 class="lightbox__title" id="trio-title">Neon Necromancy Collection</h3>
+            <p class="lightbox__desc">
+              High-contrast chaotic complexity, matte dark finish, and vibrant toxic glowing inks.
+              Each can label is hand-illustrated with gnarled roots, skeletal vines, and occult iconography.
+            </p>
+          </div>
+          <a class="btn btn--primary" href={links.shopBeer}>
+            <Icon name="shopping-bag" size={16} /> Shop All Cans
+          </a>
+        </div>
+      </div>
+    </div>
+  </dialog>
+</section>
+
+<script>
+  import { lockScroll } from '../scripts/smooth-scroll';
+
+  const root = document.querySelector<HTMLElement>('[data-cemetery]');
+  if (root) {
+    const altar = root.querySelector<HTMLElement>('[data-altar]')!;
+    const slides = [...altar.querySelectorAll<HTMLElement>('[data-slide]')];
+    const tabs = [...altar.querySelectorAll<HTMLButtonElement>('[data-tab]')];
+    const panels = [...root.querySelectorAll<HTMLElement>('[data-panel]')];
+    const cans = slides.map((s) => s.querySelector<HTMLButtonElement>('[data-inspect]')!);
+    const puff = altar.querySelector<HTMLElement>('[data-puff]');
+    const live = root.querySelector<HTMLElement>('[data-live]');
+    const n = slides.length;
+    let active = 0;
+
+    // Run the smoke and levitation loops only while the altar is on screen
+    altar.classList.add('is-visible');
+    new IntersectionObserver(([e]) => altar.classList.toggle('is-visible', e.isIntersecting), {
+      rootMargin: '100px',
+    }).observe(altar);
+
+    function select(next: number, { focusTab = false, announce = true } = {}) {
+      const prev = active;
+      active = ((next % n) + n) % n;
+      slides.forEach((s, i) => {
+        const on = i === active;
+        s.dataset.active = String(on);
+        s.inert = !on;
+      });
+      tabs.forEach((t, i) => {
+        const on = i === active;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+      });
+      panels.forEach((p, i) => (p.hidden = i !== active));
+      if (focusTab) tabs[active].focus();
+
+      // A puff of the new beer's colour as it rises onto the altar
+      if (prev !== active && puff) {
+        altar.style.setProperty('--puff-rgb', slides[active].style.getPropertyValue('--beer-rgb'));
+        puff.classList.remove('is-puffing');
+        void puff.offsetWidth;
+        puff.classList.add('is-puffing');
+      }
+      if (announce && live) live.textContent = `${cans[active].dataset.beerName}, ${active + 1} of ${n}`;
+    }
+
+    altar.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((b) =>
+      b.addEventListener('click', () => select(active + Number(b.dataset.step))),
+    );
+
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => select(i));
+      t.addEventListener('keydown', (e) => {
+        const map: Record<string, number> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
+        if (e.key in map) {
+          e.preventDefault();
+          e.stopPropagation();
+          select(active + map[e.key], { focusTab: true });
+        } else if (e.key === 'Home' || e.key === 'End') {
+          e.preventDefault();
+          e.stopPropagation();
+          select(e.key === 'Home' ? 0 : n - 1, { focusTab: true });
+        }
+      });
+    });
+
+    // Arrow keys anywhere in the scene (outside the pips) step through the beers
+    altar.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') select(active - 1);
+      else if (e.key === 'ArrowRight') select(active + 1);
+    });
+
+    // Swipe on touch screens
+    let sx = 0;
+    let sy = 0;
+    altar.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse') return;
+      sx = e.clientX;
+      sy = e.clientY;
+    });
+    altar.addEventListener('pointerup', (e) => {
+      if (e.pointerType === 'mouse') return;
+      const dx = e.clientX - sx;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(e.clientY - sy)) select(active + (dx < 0 ? 1 : -1));
+    });
+
+    // ---------- Artwork lightbox ----------
+    const lightbox = document.getElementById('art-lightbox') as HTMLDialogElement | null;
+    const lightboxImg = document.getElementById('lightbox-img') as HTMLImageElement | null;
+    const lightboxTitle = document.getElementById('lightbox-title');
+    const lightboxEyebrow = document.getElementById('lightbox-eyebrow');
+    const lightboxDesc = document.getElementById('lightbox-desc');
+
+    function openLightbox(index: number) {
+      if (!lightbox || !lightboxImg) return;
+      const d = cans[index]?.dataset;
+      if (!d) return;
+      lightboxImg.src = d.imgSrc || '';
+      lightboxImg.alt = `${d.beerName} — ${d.beerStyle} can label artwork`;
+      if (lightboxTitle) lightboxTitle.textContent = d.beerName || '';
+      if (lightboxEyebrow) lightboxEyebrow.textContent = `${d.beerStyle} · Neon Necromancy`;
+      if (lightboxDesc) lightboxDesc.textContent = d.beerDesc || '';
+      if (!lightbox.open) lightbox.showModal();
+    }
+
+    cans.forEach((c, i) => c.addEventListener('click', () => openLightbox(i)));
+    root.querySelectorAll<HTMLElement>('[data-inspect-btn]').forEach((btn) =>
+      btn.addEventListener('click', () => openLightbox(Number(btn.dataset.inspectBtn))),
+    );
+    lightbox?.querySelectorAll('[data-lightbox-close]').forEach((btn) => btn.addEventListener('click', () => lightbox.close()));
+    lightbox?.querySelector('[data-lightbox-prev]')?.addEventListener('click', () => {
+      select(active - 1);
+      openLightbox(active);
+    });
+    lightbox?.querySelector('[data-lightbox-next]')?.addEventListener('click', () => {
+      select(active + 1);
+      openLightbox(active);
+    });
+
+    // ---------- Trio dialog ----------
+    const trio = document.getElementById('trio-lightbox') as HTMLDialogElement | null;
+    document.querySelector('[data-open-trio]')?.addEventListener('click', () => trio?.showModal());
+    trio?.querySelectorAll('[data-trio-close]').forEach((btn) => btn.addEventListener('click', () => trio.close()));
+
+    // Freeze the page behind either dialog
+    [lightbox, trio].forEach((d) => {
+      if (!d) return;
+      new MutationObserver(() => lockScroll(d.open)).observe(d, { attributes: true, attributeFilter: ['open'] });
+    });
+
+    // The quiz can summon a beer
+    window.addEventListener('gb:select-beer', (e) => {
+      const id = (e as CustomEvent<string>).detail;
+      const idx = panels.findIndex((p) => p.id === `panel-${id}`);
+      if (idx >= 0) select(idx);
+    });
+
+    select(0, { announce: false });
+  }
+</script>
+
+<style>
+  .cemetery {
+    position: relative;
+    overflow: hidden;
+    background: var(--velvet-night);
+    /* The full lineup (Range) continues straight on below */
+    padding-bottom: var(--s-6);
+  }
+
+  .section-row__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-3);
+  }
+
+  /* Full-bleed wrapper: holds the scene and the beer details, which overlay it on wide screens */
+  .cemetery__body {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    width: 100vw;
+    margin-inline: calc(50% - 50vw);
+  }
+
+  /* ---------- The altar scene ----------
+     --base is the altar's top surface in the artwork (63.5% down). object-position pins that
+     same point of the image to the same point of the box, so the can always stands on the stone. */
+  .altar {
+    --base: 63.5%;
+    --can-h: 50%;
+    --arrow-off: min(23rem, 40vw);
+    position: relative;
+    width: 100%;
+    aspect-ratio: 2752 / 1536;
+    min-height: 34rem;
+    max-height: 54rem;
+    overflow: hidden;
+    isolation: isolate;
+    touch-action: pan-y;
+  }
+  .altar__bg {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+  }
+  .altar__bg :global(picture),
+  .altar__bg :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% var(--base);
+  }
+  /* Blend into the page and pull focus to the altar */
+  .altar::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      linear-gradient(180deg, var(--velvet-night) 0%, rgb(11 8 19 / 0.35) 14%, transparent 30%),
+      linear-gradient(0deg, var(--velvet-night) 0%, rgb(11 8 19 / 0.5) 12%, transparent 30%),
+      radial-gradient(ellipse 70% 80% at 50% 55%, transparent 45%, rgb(11 8 19 / 0.75) 100%);
+  }
+
+  /* ---------- One offering on the altar ---------- */
+  .offering {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .offering__can,
+  .offering__halo,
+  .offering__smoke,
+  .offering__pool {
+    position: absolute;
+    left: 50%;
+    translate: -50% 0;
+    opacity: 0;
+    transition:
+      opacity 320ms var(--ease-in),
+      transform 320ms var(--ease-in),
+      filter 320ms var(--ease-in);
+  }
+  .offering[data-active='true'] > * {
+    opacity: 1;
+    transform: none;
+    filter: none;
+    transition:
+      opacity 700ms var(--ease-out) 120ms,
+      transform 900ms var(--ease-out) 120ms,
+      filter 700ms var(--ease-out) 120ms;
+  }
+
+  .offering__can {
+    bottom: calc(100% - var(--base) - var(--can-h) * 0.02);
+    height: var(--can-h);
+    aspect-ratio: 460 / 1005;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: zoom-in;
+    pointer-events: auto;
+    transform: translateY(14%);
+    filter: blur(8px);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .offering__can :global(picture),
+  .offering__can :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    transition: transform 500ms var(--ease-out), filter 500ms var(--ease-out);
+  }
+  .offering__can :global(img) {
+    filter: drop-shadow(0 14px 22px rgb(0 0 0 / 0.75)) drop-shadow(0 0 28px rgb(var(--beer-rgb) / 0.45));
+  }
+  .offering__can:hover :global(img) {
+    transform: scale(1.04);
+    filter: drop-shadow(0 18px 28px rgb(0 0 0 / 0.85)) drop-shadow(0 0 40px rgb(var(--beer-rgb) / 0.8));
+  }
+  .offering__can:focus-visible {
+    outline: 2px dashed var(--beer);
+    outline-offset: 4px;
+    border-radius: 12px;
+  }
+
+  /* Neon halo behind the can and a pool of light where it stands */
+  .offering__halo {
+    bottom: calc(100% - var(--base));
+    width: min(30rem, 34vw);
+    height: var(--can-h);
+    border-radius: 50%;
+    background: radial-gradient(ellipse 50% 55% at 50% 60%, rgb(var(--beer-rgb) / 0.42), transparent 70%);
+    filter: blur(10px);
+    transform: scale(0.7);
+  }
+  .offering__pool {
+    top: var(--base);
+    width: min(26rem, 46vw);
+    height: 4.5rem;
+    margin-top: -2.25rem;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgb(var(--beer-rgb) / 0.7), rgb(var(--beer-rgb) / 0.18) 45%, transparent 70%);
+    mix-blend-mode: screen;
+    transform: scaleX(0.4);
+  }
+  /* Levitation: the can bobs, the light pool under it breathes in step */
+  @media (prefers-reduced-motion: no-preference) {
+    .offering[data-active='true'] .offering__can :global(picture) {
+      animation: levitate 5s ease-in-out infinite;
+    }
+    .offering[data-active='true'] .offering__pool {
+      animation: pool-breathe 5s ease-in-out infinite;
+    }
+  }
+
+  /* Smoke rising behind the can: soft gradient wisps warped by a turbulence filter */
+  .offering__smoke {
+    bottom: calc(100% - var(--base) - 2%);
+    width: calc(var(--can-h) * 1.7);
+    height: calc(var(--can-h) * 1.35);
+    pointer-events: none;
+  }
+  .smoke__field {
+    position: absolute;
+    inset: 0;
+    filter: url(#smoke);
+    -webkit-mask-image: linear-gradient(0deg, transparent 0%, #000 10%, #000 50%, transparent 95%);
+    mask-image: linear-gradient(0deg, transparent 0%, #000 10%, #000 50%, transparent 95%);
+  }
+  .smoke__field i {
+    --c: var(--beer-rgb);
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: 56%;
+    aspect-ratio: 1 / 1.3;
+    margin-left: -28%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(var(--c) / 0.8), rgb(var(--c) / 0.3) 55%, transparent);
+    opacity: 0.5;
+    transform: translate(var(--x, 0), -25%) scale(0.9);
+    will-change: transform, opacity;
+  }
+  .smoke__field i:nth-child(2n) {
+    --c: 205 195 230;
+  }
+  .smoke__field i:nth-child(1) { --x: -18%; --dx: -40%; --d: 9s; --delay: 0s; }
+  .smoke__field i:nth-child(2) { --x: 14%; --dx: 34%; --d: 11s; --delay: -2.5s; }
+  .smoke__field i:nth-child(3) { --x: -4%; --dx: -12%; --d: 8s; --delay: -5s; }
+  .smoke__field i:nth-child(4) { --x: 22%; --dx: 46%; --d: 10s; --delay: -7s; }
+  .smoke__field i:nth-child(5) { --x: -26%; --dx: -50%; --d: 12s; --delay: -4s; }
+  .smoke__field i:nth-child(6) { --x: 6%; --dx: 18%; --d: 9.5s; --delay: -8.5s; }
+  .smoke__field i:nth-child(7) { --x: -10%; --dx: -24%; --d: 10.5s; --delay: -1.5s; }
+  @media (prefers-reduced-motion: no-preference) {
+    .offering[data-active='true'] .smoke__field i {
+      animation: wisp var(--d) linear var(--delay) infinite;
+    }
+    .altar:not(.is-visible) .offering :global(*) {
+      animation-play-state: paused !important;
+    }
+  }
+
+  .offering:has(.offering__can:hover) .offering__halo {
+    background: radial-gradient(ellipse 50% 55% at 50% 60%, rgb(var(--beer-rgb) / 0.6), transparent 72%);
+  }
+
+  /* Rising mist when a new beer is summoned */
+  .altar__puff {
+    position: absolute;
+    left: 50%;
+    top: var(--base);
+    z-index: 1;
+    width: min(40rem, 80vw);
+    height: 14rem;
+    translate: -50% -70%;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at 50% 70%, rgb(var(--puff-rgb) / 0.55), rgb(var(--puff-rgb) / 0.15) 45%, transparent 70%);
+    filter: blur(18px);
+    opacity: 0;
+    pointer-events: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .altar__puff.is-puffing {
+      animation: puff 1.4s var(--ease-out);
+    }
+  }
+
+  /* ---------- Controls ---------- */
+  .altar__arrow {
+    position: absolute;
+    top: calc(var(--base) - var(--can-h) / 2);
+    z-index: 3;
+    width: 68px;
+    height: 68px;
+    min-height: 0;
+    padding: 0;
+    translate: -50% -50%;
+  }
+  .altar__arrow:active {
+    transform: scale(0.94);
+  }
+  .altar__arrow--prev {
+    left: calc(50% - var(--arrow-off));
+  }
+  .altar__arrow--next {
+    left: calc(50% + var(--arrow-off));
+  }
+  .altar__arrow :global(svg) {
+    width: 28px;
+    height: 28px;
+  }
+
+  .altar__pips {
+    position: absolute;
+    left: 50%;
+    top: calc(var(--base) + 6%);
+    z-index: 3;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: calc(100% - 1rem);
+    gap: var(--s-1);
+    translate: -50% 0;
+  }
+  @media (max-width: 38rem) {
+    .altar__pips {
+      gap: 2px;
+    }
+    .pip {
+      width: 30px;
+      height: 36px;
+    }
+    .pip :global(.pip__skull) {
+      width: 15px;
+      height: 15px;
+    }
+  }
+  .pip {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: rgb(var(--beer-rgb) / 0.8);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .pip :global(.pip__skull) {
+    width: 18px;
+    height: 18px;
+    overflow: visible;
+    transition:
+      transform var(--t-med) var(--ease-out),
+      color var(--t-med) var(--ease-out),
+      filter var(--t-med) var(--ease-out);
+  }
+  .pip :global(.pip__skull path:nth-of-type(2)) {
+    fill: rgb(11 8 19 / 0.65);
+    transition: fill var(--t-med) var(--ease-out);
+  }
+  .pip:active :global(.pip__skull) {
+    transform: scale(0.92);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .pip:hover {
+      color: var(--beer);
+    }
+    .pip:hover :global(.pip__skull) {
+      transform: scale(1.2);
+      filter: drop-shadow(0 0 6px rgb(var(--beer-rgb) / 0.75));
+    }
+    .pip:hover :global(.pip__skull path:nth-of-type(2)) {
+      fill: rgb(var(--beer-rgb) / 0.28);
+    }
+  }
+  .pip[aria-selected='true'] {
+    color: var(--beer);
+  }
+  .pip[aria-selected='true'] :global(.pip__skull) {
+    transform: scale(1.38);
+    filter: drop-shadow(0 0 8px rgb(var(--beer-rgb) / 0.95));
+  }
+  .pip[aria-selected='true'] :global(.pip__skull path:nth-of-type(2)) {
+    fill: var(--beer);
+  }
+  .pip[aria-selected='true'] :global(.pip__skull circle),
+  .pip[aria-selected='true'] :global(.pip__skull path:nth-of-type(1)) {
+    fill: var(--velvet-night);
+    stroke: var(--velvet-night);
+  }
+  .pip:focus-visible {
+    outline: 2px dashed var(--beer);
+    outline-offset: -4px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .offering__can,
+    .offering__halo,
+    .offering__pool {
+      transform: none !important;
+      filter: none !important;
+    }
+  }
+
+  @keyframes levitate {
+    0%,
+    100% {
+      transform: translateY(0) rotate(-0.6deg);
+    }
+    50% {
+      transform: translateY(-4.5%) rotate(0.6deg);
+    }
+  }
+  @keyframes pool-breathe {
+    0%,
+    100% {
+      scale: 1;
+      opacity: 1;
+    }
+    50% {
+      scale: 0.78 0.85;
+      opacity: 0.7;
+    }
+  }
+  @keyframes wisp {
+    0% {
+      opacity: 0;
+      transform: translate(var(--x), 10%) scale(0.55);
+    }
+    18% {
+      opacity: 1;
+    }
+    70% {
+      opacity: 0.6;
+    }
+    100% {
+      opacity: 0;
+      transform: translate(var(--dx), -95%) scale(1.45, 1.6);
+    }
+  }
+
+  @keyframes puff {
+    0% {
+      opacity: 0;
+      transform: scale(0.6, 0.4);
+    }
+    30% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: scale(1.3, 1.5) translateY(-12%);
+    }
+  }
+
+  .icon-btn {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border: 1px solid rgb(57 255 20 / 0.6);
+    background: rgb(11 8 19 / 0.85);
+    color: var(--acid);
+    cursor: pointer;
+    box-shadow: 0 0 10px rgb(57 255 20 / 0.2);
+    transition:
+      box-shadow var(--t-fast) var(--ease-out),
+      background-color var(--t-fast) var(--ease-out),
+      transform var(--t-fast) var(--ease-out);
+  }
+  .icon-btn:hover {
+    background: rgb(57 255 20 / 0.12);
+    box-shadow: var(--glow-acid);
+  }
+  .icon-btn:active {
+    transform: scale(0.94);
+  }
+
+  /* ---------- Epitaph panel ---------- */
+  .panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: clamp(var(--s-5), 4vw, var(--s-8));
+    position: relative;
+    z-index: 2;
+    width: min(100% - 2 * var(--gutter), 66rem);
+    margin: calc(var(--s-9) * -1) auto 0;
+    padding: clamp(var(--s-5), 3.5vw, var(--s-7));
+    border-color: rgb(var(--beer-rgb) / 0.75);
+    box-shadow:
+      0 0 22px rgb(var(--beer-rgb) / 0.22),
+      inset 0 0 26px rgb(var(--beer-rgb) / 0.06);
+  }
+  .panel[hidden] {
+    display: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .panel:not([hidden]) {
+      animation: panel-in 450ms var(--ease-out);
+    }
+  }
+  .panel__lead,
+  .panel__detail {
+    display: grid;
+    gap: var(--s-4);
+    align-content: start;
+  }
+  .panel__detail {
+    align-content: center;
+  }
+  .panel__style {
+    font-family: var(--font-ui);
+    font-weight: 600;
+    font-size: var(--fs-xs);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--beer-text);
+  }
+  .panel__name {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(2.5rem, 2rem + 2.4vw, 3.75rem);
+    line-height: 1;
+    color: var(--text);
+    text-shadow:
+      0 0 2px #fff,
+      0 0 16px rgb(var(--beer-rgb) / 0.8),
+      0 0 40px rgb(var(--beer-rgb) / 0.4);
+  }
+  .panel__tagline {
+    color: var(--text-muted);
+    font-size: var(--fs-lg);
+    line-height: 1.5;
+  }
+  .panel__stats {
+    display: grid;
+    grid-template-columns: auto auto 1fr;
+    gap: var(--s-3);
+    margin: 0;
+  }
+  .panel__stats div {
+    padding: var(--s-2) var(--s-3);
+    border: 1px solid var(--border);
+    background: rgb(11 8 19 / 0.6);
+  }
+  .panel__stats dt {
+    font-family: var(--font-ui);
+    font-weight: 600;
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .panel__stats dd {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: var(--fs-xl);
+    font-variant-numeric: tabular-nums;
+    color: var(--beer-text);
+  }
+  .panel__stats .panel__format {
+    font-size: var(--fs-sm);
+    color: var(--text);
+    padding-top: 0.35rem;
+  }
+
+  .meters {
+    display: grid;
+    gap: var(--s-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .meter {
+    display: grid;
+    grid-template-columns: 8.5rem 1fr;
+    align-items: center;
+    gap: var(--s-3);
+  }
+  .meter__label {
+    font-family: var(--font-ui);
+    font-weight: 600;
+    font-size: var(--fs-xs);
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+  }
+  .meter__bar {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 4px;
+  }
+  .meter__seg {
+    height: 10px;
+    border: 1px solid rgb(var(--beer-rgb) / 0.35);
+    transform: skewX(-20deg);
+  }
+  .meter__seg.is-on {
+    background: var(--beer);
+    border-color: var(--beer);
+    box-shadow: 0 0 8px rgb(var(--beer-rgb) / 0.7);
+  }
+
+  .notes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .notes li {
+    padding: 0.25rem 0.65rem;
+    border-radius: 3px;
+    background: rgb(var(--beer-rgb) / 0.12);
+    border: 1px solid rgb(var(--beer-rgb) / 0.35);
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+  }
+  .panel__pair {
+    margin: 0;
+    font-size: var(--fs-sm);
+    color: var(--text-muted);
+  }
+  .panel__pair span {
+    color: var(--beer-text);
+    font-weight: 600;
+    text-transform: uppercase;
+    font-family: var(--font-ui);
+    letter-spacing: 0.08em;
+    font-size: var(--fs-xs);
+  }
+  .panel__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+    margin-top: var(--s-2);
+  }
+
+  /* ---------- Lightbox Modal ---------- */
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: none;
+    background: transparent;
+    display: grid;
+    place-items: center;
+    z-index: 1000;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 250ms var(--ease-out);
+  }
+  .lightbox[open] {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .lightbox__backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgb(7 5 12 / 0.88);
+    backdrop-filter: blur(12px);
+  }
+  .lightbox__box {
+    position: relative;
+    z-index: 2;
+    width: min(94vw, 980px);
+    max-height: 90vh;
+    padding: clamp(var(--s-4), 3vw, var(--s-6));
+    background: var(--surface);
+    border: 1px solid var(--toxic);
+    box-shadow:
+      0 24px 60px rgb(0 0 0 / 0.9),
+      0 0 35px rgb(157 0 255 / 0.35);
+    overflow-y: auto;
+  }
+  .lightbox__box--wide {
+    width: min(96vw, 1200px);
+    border-color: var(--acid);
+    box-shadow:
+      0 24px 60px rgb(0 0 0 / 0.9),
+      0 0 35px rgb(57 255 20 / 0.35);
+  }
+  .lightbox__close {
+    position: absolute;
+    top: var(--s-3);
+    right: var(--s-3);
+    z-index: 10;
+    border-color: var(--border);
+    color: var(--text-muted);
+  }
+  .lightbox__close:hover {
+    border-color: var(--cyber-pink);
+    color: var(--cyber-pink);
+  }
+  .lightbox__content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    gap: clamp(var(--s-4), 3vw, var(--s-6));
+    align-items: center;
+  }
+  .lightbox__content--stack {
+    grid-template-columns: 1fr;
+  }
+  .lightbox__image-wrap {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #000;
+    border: 1px solid var(--border);
+  }
+  .lightbox__image-wrap--pan {
+    max-height: 60vh;
+  }
+  .lightbox__img {
+    width: 100%;
+    max-height: 70vh;
+    object-fit: contain;
+    display: block;
+  }
+  .lightbox__meta {
+    display: grid;
+    gap: var(--s-3);
+  }
+  .lightbox__meta--row {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: var(--s-5);
+    margin-top: var(--s-3);
+  }
+  .lightbox__eyebrow {
+    font-family: var(--font-ui);
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--acid);
+    margin: 0;
+  }
+  .lightbox__title {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 1.5rem + 2vw, 3rem);
+    color: var(--text);
+    margin: 0;
+    line-height: 1;
+    text-shadow: 0 0 15px rgb(57 255 20 / 0.4);
+  }
+  .lightbox__desc {
+    color: var(--text-muted);
+    font-size: var(--fs-md);
+    line-height: 1.6;
+    margin: 0;
+  }
+  .lightbox__hints {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2);
+    font-size: var(--fs-xs);
+    color: var(--text-muted);
+  }
+  .lightbox__hints .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    background: rgb(57 255 20 / 0.15);
+    border: 1px solid rgb(57 255 20 / 0.4);
+    color: var(--acid);
+    font-family: var(--font-ui);
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+  .lightbox__nav {
+    display: flex;
+    gap: var(--s-3);
+    margin-top: var(--s-2);
+  }
+  .lightbox:not([open]) {
+    display: none;
+  }
+
+  @keyframes panel-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+
+
+  /* ---------- Wide screens: details flank the can inside the scene ---------- */
+  @media (min-width: 75rem) {
+    .altar {
+      --arrow-off: 13rem;
+    }
+    /* Darken the side aisles so the details read cleanly over the artwork */
+    .altar::before {
+      background:
+        linear-gradient(180deg, var(--velvet-night) 0%, rgb(11 8 19 / 0.35) 14%, transparent 30%),
+        linear-gradient(0deg, var(--velvet-night) 0%, rgb(11 8 19 / 0.5) 12%, transparent 30%),
+        linear-gradient(
+          90deg,
+          rgb(11 8 19 / 0.94) 0%,
+          rgb(11 8 19 / 0.78) 26%,
+          transparent 40%,
+          transparent 60%,
+          rgb(11 8 19 / 0.78) 74%,
+          rgb(11 8 19 / 0.94) 100%
+        );
+    }
+    .panel {
+      position: absolute;
+      inset: 0;
+      grid-template-columns: minmax(0, 1fr) 32rem minmax(0, 1fr);
+      gap: 0;
+      align-items: center;
+      width: min(100% - 2 * var(--gutter), var(--container));
+      margin: 0 auto;
+      padding: var(--s-8) 0 var(--s-7);
+      border: 0;
+      background: none;
+      box-shadow: none;
+      pointer-events: none;
+    }
+    .panel > * {
+      pointer-events: auto;
+    }
+    .panel__lead {
+      grid-column: 1;
+      padding-right: var(--s-4);
+    }
+    .panel__detail {
+      grid-column: 3;
+      padding-left: var(--s-6);
+    }
+    .panel__name {
+      font-size: clamp(2.75rem, 1.5rem + 2vw, 3.75rem);
+    }
+    .panel__tagline {
+      font-size: var(--fs-base);
+      color: var(--text);
+    }
+    .panel__stats {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      max-width: 22rem;
+    }
+    .panel__stats div {
+      background: rgb(11 8 19 / 0.7);
+    }
+    .panel__stats div:last-child {
+      grid-column: 1 / -1;
+    }
+    .meter {
+      grid-template-columns: 7.5rem 1fr;
+    }
+  }
+
+  @media (max-width: 900px) {
+    .panel {
+      grid-template-columns: 1fr;
+    }
+    .lightbox__content {
+      grid-template-columns: 1fr;
+    }
+    .lightbox__meta--row {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* Phones: the scene grows taller than the art's aspect so the altar crops in on the can */
+  @media (max-width: 720px) {
+    .altar {
+      --can-h: 46%;
+      --arrow-off: calc(50vw - 2.25rem);
+      aspect-ratio: auto;
+      height: 36rem;
+      min-height: 0;
+    }
+    .altar__arrow {
+      width: 52px;
+      height: 52px;
+    }
+    .altar__arrow :global(svg) {
+      width: 22px;
+      height: 22px;
+    }
+    .meter {
+      grid-template-columns: 7rem 1fr;
+    }
+  }
+</style>

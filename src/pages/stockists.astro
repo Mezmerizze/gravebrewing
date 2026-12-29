@@ -1,0 +1,1031 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import AgeGate from '../components/AgeGate.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Icon from '../components/Icon.astro';
+import { beers } from '../data/beers';
+import { brand, links } from '../data/site';
+import mapImg from '../assets/stockists-map.jpg';
+
+type SpotType = 'shop' | 'bar' | 'brewery';
+
+interface Spot {
+  id: string;
+  name: string;
+  type: SpotType;
+  typeLabel: string;
+  district: string;
+  address: string;
+  hours: string;
+  description: string;
+  /** Exact percentage position over the 16:9 Necropolis map */
+  x: number;
+  y: number;
+  pouring: string[]; // beer IDs from src/data/beers.ts
+}
+
+const spots: Spot[] = [
+  {
+    id: 'grave-citadel',
+    name: 'Grave Brewing Citadel',
+    type: 'brewery',
+    typeLabel: 'Brewery & HQ',
+    district: 'Central Island · Ossuary Row',
+    address: `${brand.street}, ${brand.city}`,
+    hours: 'Fri Midnight Can Releases · 9 PM – 1 AM',
+    description:
+      'Our production citadel at the heart of the purple river. Home to the 1887 wild yeast vaults, glowing fermentation towers, and monthly midnight release pickups.',
+    x: 52.5,
+    y: 41,
+    pouring: ['cryptic-juice', 'acid-reign', 'graveyard-shift', 'nightmare'],
+  },
+  {
+    id: 'crypt-and-cask',
+    name: 'The Crypt & Cask',
+    type: 'bar',
+    typeLabel: 'On draft · Bar',
+    district: 'Cathedral Quarter',
+    address: '13 Nave Alley, Cathedral District',
+    hours: 'Tue – Sun · 4 PM – 2 AM',
+    description:
+      'Gothic candlelit tavern beneath the stained-glass rose window. Twelve rotating Grave Brewing lines pouring fresh IPAs, sours, and cellar-aged imperial stouts.',
+    x: 15.5,
+    y: 46,
+    pouring: ['cryptic-juice', 'acid-splash', 'ghoulish-brew', 'dead-canter'],
+  },
+  {
+    id: 'bonfire-taproom',
+    name: 'Bonfire Square Taproom',
+    type: 'bar',
+    typeLabel: 'On draft · Bar',
+    district: 'Bonfire Plaza',
+    address: '44 Ember Circle, Lower Quarter',
+    hours: 'Daily · 3 PM – 2 AM',
+    description:
+      'Open-air ritual firepit and timber beer hall. Ice-cold drafts, roaring flames, spicy wings, and loud punk & doom every Friday night.',
+    x: 56.5,
+    y: 78,
+    pouring: ['boneshaker', 'dead-shogun', 'cryptic-juice', 'acid-splash'],
+  },
+  {
+    id: 'ossuary-docks',
+    name: 'Ossuary Docks Bottle Shop',
+    type: 'shop',
+    typeLabel: 'Bottle shop',
+    district: 'Old Riverside Piers',
+    address: '208 Ferryman Wharf, West Bank',
+    hours: 'Daily · 11 AM – 10 PM',
+    description:
+      'Cold-chain bottle shop right on the purple canal. Stocked within 48 hours of canning with every core four-pack, mix packs, and chilled single tallboys.',
+    x: 24.5,
+    y: 74,
+    pouring: ['cryptic-juice', 'acid-reign', 'acid-splash', 'hallowed-haze'],
+  },
+  {
+    id: 'purple-falls',
+    name: 'Purple Falls Provisions',
+    type: 'shop',
+    typeLabel: 'Bottle shop & grocer',
+    district: 'Waterfall Ward',
+    address: '91 Mistbridge Lane, North Wall',
+    hours: 'Mon – Sun · 9 AM – 11 PM',
+    description:
+      'Independent neighborhood grocer and craft cellar by the upper falls. Carries our full year-round range, seasonal drops, and branded Teku glassware.',
+    x: 34.5,
+    y: 22,
+    pouring: ['ghoulish-brew', 'dead-shogun', 'boneshaker', 'hallowed-haze'],
+  },
+  {
+    id: 'ruined-keep',
+    name: 'The Ruined Keep Cellar Bar',
+    type: 'bar',
+    typeLabel: 'On draft · Bar',
+    district: 'Upper Battlements',
+    address: '7 Watchman Arch, East Ridge',
+    hours: 'Wed – Sun · 5 PM – 1 AM',
+    description:
+      'Stone vault tucked inside the ruined fortress walls. Specializes in slow-poured 14-month bourbon barrel stouts, cellar flights, and rare keg tappings.',
+    x: 75,
+    y: 22,
+    pouring: ['graveyard-shift', 'dead-canter', 'krampusnacht', 'nightmare'],
+  },
+  {
+    id: 'crypt-hill',
+    name: 'Crypt Hill Cellars',
+    type: 'shop',
+    typeLabel: 'Bottle shop',
+    district: 'The Can Cemetery',
+    address: '616 Headstone Walk, East Hill',
+    hours: 'Tue – Sun · 12 PM – 9 PM',
+    description:
+      'Specialty bottle shop perched along the mausoleum gates. First allocation on every small-batch drop and limited barrel-aged release.',
+    x: 84,
+    y: 55,
+    pouring: ['nightmare', 'krampusnacht', 'acid-reign', 'graveyard-shift'],
+  },
+  {
+    id: 'south-gate',
+    name: 'South Gate Draft House',
+    type: 'bar',
+    typeLabel: 'On draft · Bar',
+    district: 'Southern Falls Tower',
+    address: '88 Sluice Gate Rd, South Bank',
+    hours: 'Daily · 4 PM – 1 AM',
+    description:
+      'Riverfront dive bar overlooking the southern waterfall. Questionable décor, impeccable draft lines, and a dedicated sour & hazy tap takeover every Thursday.',
+    x: 81.5,
+    y: 84,
+    pouring: ['acid-splash', 'acid-reign', 'boneshaker', 'cryptic-juice'],
+  },
+];
+
+const beerById = Object.fromEntries(beers.map((b) => [b.id, { id: b.id, name: b.name, style: b.style, color: b.color, colorRgb: b.colorRgb, textColor: b.textColor }]));
+
+const counts = {
+  all: spots.length,
+  shop: spots.filter((s) => s.type === 'shop').length,
+  bar: spots.filter((s) => s.type === 'bar').length,
+  brewery: spots.filter((s) => s.type === 'brewery').length,
+};
+
+const iconFor = (type: SpotType) => (type === 'shop' ? 'store' : type === 'bar' ? 'beer' : 'skull');
+---
+
+<Base
+  title="Find a stockist — Grave Brewing Co."
+  description="Explore the Grave Brewing map to find bottle shops, grocers, and bars pouring our cans and drafts near you."
+>
+  <AgeGate />
+  <Header />
+  <main id="main" class="atlas">
+    <div class="container">
+      <header class="atlas__head">
+        <a class="atlas__back gas-link enter-up" style="--enter-delay:40ms" href="/#stockists">
+          <Icon name="arrow-left" size={16} /> Back to home
+        </a>
+        <h1 class="title title--pink atlas__title melt enter-scale" style="--enter-delay:100ms">
+          Find a can <em>near you</em>
+        </h1>
+        <p class="lede enter-up" style="--enter-delay:180ms">
+          Chart the Necropolis. Click any glowing beacon on the map to uncover bottle shops, draft bars, and brewery outposts pouring Grave Brewing.
+        </p>
+
+        <div class="atlas__filters enter-up" style="--enter-delay:250ms" role="group" aria-label="Filter locations by type" data-filters>
+          <button type="button" class="pill is-active" data-filter="all" aria-pressed="true">
+            <Icon name="map-pin" size={15} /> All spots <span class="pill__count">{counts.all}</span>
+          </button>
+          <button type="button" class="pill pill--shop" data-filter="shop" aria-pressed="false">
+            <Icon name="store" size={15} /> Bottle shops <span class="pill__count">{counts.shop}</span>
+          </button>
+          <button type="button" class="pill pill--bar" data-filter="bar" aria-pressed="false">
+            <Icon name="beer" size={15} /> On draft · Bars <span class="pill__count">{counts.bar}</span>
+          </button>
+          <button type="button" class="pill pill--brewery" data-filter="brewery" aria-pressed="false">
+            <Icon name="skull" size={15} /> Brewery HQ <span class="pill__count">{counts.brewery}</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Interactive Necropolis Map -->
+      <section class="map-shell enter-up" style="--enter-delay:320ms" aria-label="Interactive stockist map" data-map-shell>
+        <div class="map-frame neon-frame">
+          <Picture
+            src={mapImg}
+            formats={['avif', 'webp']}
+            widths={[800, 1400, 2000]}
+            sizes="(min-width: 80rem) 76rem, 96vw"
+            alt="Illustrated map of the Grave Brewing Necropolis showing the central brewery citadel, cathedral quarter, bonfire square, riverside docks, ruined keep, and cemetery hill"
+            loading="eager"
+            fetchpriority="high"
+            class="map-frame__img"
+          />
+
+          <div class="map-pins" role="group" aria-label="Map locations">
+            {
+              spots.map((s, i) => (
+                <button
+                  type="button"
+                  class:list={['pin', `pin--${s.type}`, { 'is-active': i === 0 }]}
+                  style={`left:${s.x}%;top:${s.y}%`}
+                  data-pin={s.id}
+                  data-type={s.type}
+                  aria-pressed={i === 0 ? 'true' : 'false'}
+                  aria-label={`${s.name} — ${s.typeLabel} in ${s.district}`}
+                >
+                  <span class="pin__pulse" aria-hidden="true" />
+                  <span class="pin__dot" aria-hidden="true">
+                    <Icon name={iconFor(s.type)} size={16} />
+                  </span>
+                  <span class="pin__tag">{s.name}</span>
+                </button>
+              ))
+            }
+          </div>
+        </div>
+
+        <!-- Spotlight detail panel for the currently selected beacon -->
+        <aside
+          class="spotlight neon-frame"
+          aria-live="polite"
+          data-spotlight
+          data-spots={JSON.stringify(spots)}
+          data-beers={JSON.stringify(beerById)}
+        >
+          <div class="spotlight__body" data-spotlight-body>
+            <div class="spotlight__meta">
+              <span class="badge badge--brewery">{spots[0].typeLabel}</span>
+              <span class="spotlight__district">{spots[0].district}</span>
+            </div>
+            <h2 class="spotlight__name">{spots[0].name}</h2>
+            <p class="spotlight__desc">{spots[0].description}</p>
+            <dl class="spotlight__facts">
+              <div>
+                <dt><Icon name="map-pin" size={14} /> Location</dt>
+                <dd>{spots[0].address}</dd>
+              </div>
+              <div>
+                <dt><Icon name="clock" size={14} /> Hours</dt>
+                <dd>{spots[0].hours}</dd>
+              </div>
+            </dl>
+            <div class="spotlight__pouring">
+              <span class="spotlight__label">Currently pouring / stocked</span>
+              <ul class="beer-chips">
+                {
+                  spots[0].pouring.map((id) => {
+                    const b = beerById[id];
+                    return b ? (
+                      <li>
+                        <a
+                          class="beer-chip"
+                          href={`/beers#${b.id}`}
+                          style={`--c:${b.color};--c-rgb:${b.colorRgb};--t:${b.textColor}`}
+                        >
+                          {b.name}
+                        </a>
+                      </li>
+                    ) : null;
+                  })
+                }
+              </ul>
+            </div>
+          </div>
+          <div class="spotlight__actions">
+            <a class="btn btn--primary btn--sm" href="/beers">
+              <Icon name="shopping-bag" size={16} /> Shop online
+            </a>
+          </div>
+        </aside>
+      </section>
+
+      <!-- Directory grid synced with map pins & filter -->
+      <section class="directory" aria-labelledby="directory-title">
+        <div class="directory__head reveal">
+          <h2 id="directory-title" class="directory__title">All Necropolis outposts</h2>
+          <p class="directory__count" data-dir-count>{spots.length} locations shown</p>
+        </div>
+
+        <ul class="spots" data-spot-list>
+          {
+            spots.map((s, i) => (
+              <li class="spot-item reveal" style={`--delay:${(i % 4) * 55}ms`} data-spot-item={s.id} data-type={s.type}>
+                <button type="button" class:list={['spot-card', `spot-card--${s.type}`, { 'is-active': i === 0 }]} data-select={s.id}>
+                  <div class="spot-card__top">
+                    <span class:list={['badge', `badge--${s.type}`]}>
+                      <Icon name={iconFor(s.type)} size={13} /> {s.typeLabel}
+                    </span>
+                    <span class="spot-card__district">{s.district}</span>
+                  </div>
+                  <h3 class="spot-card__name">{s.name}</h3>
+                  <p class="spot-card__addr">{s.address}</p>
+                  <p class="spot-card__hours">{s.hours}</p>
+                  <span class="spot-card__locate">
+                    Show on map <Icon name="arrow-right" size={14} />
+                  </span>
+                </button>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <aside class="atlas__trade neon-frame neon-frame--pink reveal">
+        <div>
+          <h2 class="atlas__trade-title">Run a bottle shop or bar?</h2>
+          <p class="atlas__trade-copy">
+            Join 300+ independent bottle shops, grocers, and dive bars across the Pacific Northwest pouring fresh Grave Brewing cans and kegs.
+          </p>
+        </div>
+        <a class="btn btn--pink" href={links.trade}>
+          <Icon name="mail" size={18} /> Stock Grave Brewing
+        </a>
+      </aside>
+    </div>
+  </main>
+  <Footer />
+</Base>
+
+<script>
+  import { scrollToEl } from '../scripts/smooth-scroll';
+
+  interface Spot {
+    id: string;
+    name: string;
+    type: 'shop' | 'bar' | 'brewery';
+    typeLabel: string;
+    district: string;
+    address: string;
+    hours: string;
+    description: string;
+    x: number;
+    y: number;
+    pouring: string[];
+  }
+  interface BeerChip {
+    id: string;
+    name: string;
+    style: string;
+    color: string;
+    colorRgb: string;
+    textColor: string;
+  }
+
+  const spotlight = document.querySelector<HTMLElement>('[data-spotlight]');
+  const spotlightBody = document.querySelector<HTMLElement>('[data-spotlight-body]');
+  const mapShell = document.querySelector<HTMLElement>('[data-map-shell]');
+  const dirCount = document.querySelector<HTMLElement>('[data-dir-count]');
+  const filterBtns = [...document.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+  const pins = [...document.querySelectorAll<HTMLButtonElement>('[data-pin]')];
+  const cards = [...document.querySelectorAll<HTMLButtonElement>('[data-select]')];
+  const items = [...document.querySelectorAll<HTMLElement>('[data-spot-item]')];
+
+  if (spotlight && spotlightBody) {
+    const spots: Spot[] = JSON.parse(spotlight.dataset.spots ?? '[]');
+    const beers: Record<string, BeerChip> = JSON.parse(spotlight.dataset.beers ?? '{}');
+    const byId = new Map(spots.map((s) => [s.id, s]));
+
+    const esc = (s: string) =>
+      s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+
+    let activeFilter = 'all';
+    let activeId = spots[0]?.id ?? '';
+
+    function renderSpotlight(spot: Spot) {
+      spotlight.dataset.activeType = spot.type;
+      const chips = spot.pouring
+        .map((id) => beers[id])
+        .filter(Boolean)
+        .map(
+          (b) =>
+            `<li><a class="beer-chip" href="/beers#${esc(b.id)}" style="--c:${b.color};--c-rgb:${b.colorRgb};--t:${b.textColor}">${esc(b.name)}</a></li>`,
+        )
+        .join('');
+
+      spotlightBody.innerHTML = `
+        <div class="spotlight__anim">
+          <div class="spotlight__meta">
+            <span class="badge badge--${spot.type}">${esc(spot.typeLabel)}</span>
+            <span class="spotlight__district">${esc(spot.district)}</span>
+          </div>
+          <h2 class="spotlight__name">${esc(spot.name)}</h2>
+          <p class="spotlight__desc">${esc(spot.description)}</p>
+          <dl class="spotlight__facts">
+            <div>
+              <dt>Location</dt>
+              <dd>${esc(spot.address)}</dd>
+            </div>
+            <div>
+              <dt>Hours</dt>
+              <dd>${esc(spot.hours)}</dd>
+            </div>
+          </dl>
+          <div class="spotlight__pouring">
+            <span class="spotlight__label">Currently pouring / stocked</span>
+            <ul class="beer-chips">${chips}</ul>
+          </div>
+        </div>`;
+    }
+
+    function selectSpot(id: string, scrollToMap = false) {
+      const spot = byId.get(id);
+      if (!spot) return;
+      activeId = id;
+      pins.forEach((p) => {
+        const on = p.dataset.pin === id;
+        p.classList.toggle('is-active', on);
+        p.setAttribute('aria-pressed', String(on));
+      });
+      cards.forEach((c) => c.classList.toggle('is-active', c.dataset.select === id));
+      renderSpotlight(spot);
+      if (scrollToMap && mapShell) scrollToEl(mapShell);
+    }
+
+    function applyFilter(filter: string, syncUrl = true) {
+      activeFilter = ['all', 'shop', 'bar', 'brewery'].includes(filter) ? filter : 'all';
+      filterBtns.forEach((btn) => {
+        const on = btn.dataset.filter === activeFilter;
+        btn.classList.toggle('is-active', on);
+        btn.setAttribute('aria-pressed', String(on));
+      });
+
+      let visibleCount = 0;
+      let firstVisibleId = '';
+
+      pins.forEach((p) => {
+        const match = activeFilter === 'all' || p.dataset.type === activeFilter;
+        p.classList.toggle('is-dimmed', !match);
+        p.hidden = !match;
+        if (match) {
+          visibleCount += 1;
+          if (!firstVisibleId) firstVisibleId = p.dataset.pin!;
+        }
+      });
+
+      items.forEach((li) => {
+        const match = activeFilter === 'all' || li.dataset.type === activeFilter;
+        li.hidden = !match;
+      });
+
+      if (dirCount) dirCount.textContent = `${visibleCount} ${visibleCount === 1 ? 'location' : 'locations'} shown`;
+
+      const currentSpot = byId.get(activeId);
+      if (!currentSpot || (activeFilter !== 'all' && currentSpot.type !== activeFilter)) {
+        if (firstVisibleId) selectSpot(firstVisibleId);
+      }
+
+      if (syncUrl) {
+        const url = new URL(location.href);
+        if (activeFilter === 'all') url.searchParams.delete('type');
+        else url.searchParams.set('type', activeFilter);
+        history.replaceState(null, '', url);
+      }
+    }
+
+    filterBtns.forEach((btn) => btn.addEventListener('click', () => applyFilter(btn.dataset.filter!)));
+    pins.forEach((p) => p.addEventListener('click', () => selectSpot(p.dataset.pin!)));
+    cards.forEach((c) => c.addEventListener('click', () => selectSpot(c.dataset.select!, true)));
+
+    // Honor ?type=shop or ?type=bar when arriving from the homepage Stockists buttons
+    const initial = new URLSearchParams(location.search).get('type');
+    if (initial && ['shop', 'bar', 'brewery'].includes(initial)) {
+      applyFilter(initial, false);
+    }
+  }
+</script>
+
+<style>
+  .atlas {
+    padding-block: clamp(7rem, 11vw, 9.5rem) clamp(var(--s-8), 10vw, var(--s-10));
+    background:
+      radial-gradient(ellipse 65% 28rem at 50% 0, rgb(157 0 255 / 0.2), transparent 72%),
+      radial-gradient(ellipse 40% 18rem at 85% 10rem, rgb(57 255 20 / 0.08), transparent 70%),
+      var(--velvet-night);
+  }
+  .atlas__head {
+    display: grid;
+    gap: var(--s-4);
+    justify-items: center;
+    text-align: center;
+    margin-bottom: clamp(var(--s-6), 4vw, var(--s-7));
+  }
+  .atlas__back {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .atlas__title {
+    font-size: var(--fs-3xl);
+    line-height: 0.95;
+  }
+
+  /* ---------- Filter pills ---------- */
+  .atlas__filters {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--s-2);
+    margin-top: var(--s-2);
+  }
+  .pill {
+    --pill-c: var(--acid);
+    --pill-rgb: 57 255 20;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    min-height: 44px;
+    padding: 0.5rem 1rem;
+    border: 1px solid rgb(var(--pill-rgb) / 0.35);
+    border-radius: 999px;
+    background: rgb(11 8 19 / 0.78);
+    color: var(--text-muted);
+    font-family: var(--font-ui);
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition:
+      border-color var(--t-fast) var(--ease-out),
+      background-color var(--t-fast) var(--ease-out),
+      color var(--t-fast) var(--ease-out),
+      box-shadow var(--t-fast) var(--ease-out),
+      transform var(--t-fast) var(--ease-out);
+  }
+  .pill--bar {
+    --pill-c: var(--cyber-pink);
+    --pill-rgb: 255 0 127;
+  }
+  .pill--brewery {
+    --pill-c: var(--toxic-text);
+    --pill-rgb: 157 0 255;
+  }
+  .pill:active {
+    transform: scale(0.97);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .pill:hover {
+      border-color: var(--pill-c);
+      color: var(--text);
+    }
+  }
+  .pill.is-active {
+    border-color: var(--pill-c);
+    background: rgb(var(--pill-rgb) / 0.16);
+    color: var(--text);
+    box-shadow: 0 0 18px rgb(var(--pill-rgb) / 0.35);
+  }
+  .pill__count {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    opacity: 0.8;
+  }
+
+  /* ---------- Map stage ---------- */
+  .map-shell {
+    display: grid;
+    gap: var(--s-5);
+  }
+  .map-frame {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #090611;
+    box-shadow:
+      0 24px 70px rgb(0 0 0 / 0.75),
+      0 0 32px rgb(157 0 255 / 0.22);
+  }
+  .map-frame :global(picture),
+  .map-frame :global(.map-frame__img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* ---------- Interactive map pins ---------- */
+  .map-pins {
+    position: absolute;
+    inset: 0;
+  }
+  .pin {
+    --pin-c: var(--acid);
+    --pin-rgb: 57 255 20;
+    position: absolute;
+    z-index: 2;
+    transform: translate(-50%, -50%);
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .pin--bar {
+    --pin-c: var(--cyber-pink);
+    --pin-rgb: 255 0 127;
+  }
+  .pin--brewery {
+    --pin-c: #c98bff;
+    --pin-rgb: 157 0 255;
+  }
+  .pin.is-active {
+    z-index: 5;
+  }
+  .pin__pulse {
+    position: absolute;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 2px solid var(--pin-c);
+    opacity: 0.75;
+    pointer-events: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .pin__pulse {
+      animation: pin-pulse 2.4s var(--ease-out) infinite;
+    }
+    .pin.is-active .pin__pulse {
+      animation-duration: 1.5s;
+    }
+  }
+  .pin__dot {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border: 2px solid var(--pin-c);
+    border-radius: 50%;
+    background: rgb(11 8 19 / 0.9);
+    color: var(--pin-c);
+    box-shadow:
+      0 4px 14px rgb(0 0 0 / 0.8),
+      0 0 16px rgb(var(--pin-rgb) / 0.75);
+    transition:
+      transform var(--t-fast) var(--ease-out),
+      background-color var(--t-fast) var(--ease-out),
+      color var(--t-fast) var(--ease-out),
+      box-shadow var(--t-fast) var(--ease-out);
+  }
+  .pin.is-active .pin__dot {
+    background: var(--pin-c);
+    color: var(--velvet-night);
+    transform: scale(1.18);
+    box-shadow:
+      0 6px 20px rgb(0 0 0 / 0.85),
+      0 0 24px rgb(var(--pin-rgb) / 0.95);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .pin:hover {
+      z-index: 6;
+    }
+    .pin:hover .pin__dot {
+      transform: scale(1.16);
+    }
+  }
+  .pin__tag {
+    position: absolute;
+    bottom: calc(100% + 4px);
+    left: 50%;
+    transform: translate(-50%, 6px);
+    padding: 0.25rem 0.6rem;
+    border: 1px solid rgb(var(--pin-rgb) / 0.75);
+    border-radius: 4px;
+    background: rgb(11 8 19 / 0.94);
+    color: var(--text);
+    font-family: var(--font-ui);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    box-shadow: 0 6px 20px rgb(0 0 0 / 0.8);
+    transition:
+      opacity var(--t-fast) var(--ease-out),
+      transform var(--t-fast) var(--ease-out);
+  }
+  .pin:hover .pin__tag,
+  .pin:focus-visible .pin__tag,
+  .pin.is-active .pin__tag {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+
+  /* ---------- Spotlight panel ---------- */
+  .spotlight {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: var(--s-5) var(--s-7);
+    padding: clamp(var(--s-5), 3.5vw, var(--s-6));
+    border-radius: 10px;
+  }
+  .spotlight[data-active-type='bar'] {
+    border-color: rgb(255 0 127 / 0.7);
+    box-shadow:
+      0 0 0 1px rgb(255 0 127 / 0.08),
+      0 0 22px rgb(255 0 127 / 0.2),
+      inset 0 0 22px rgb(255 0 127 / 0.06);
+  }
+  .spotlight[data-active-type='brewery'] {
+    border-color: rgb(157 0 255 / 0.8);
+    box-shadow:
+      0 0 0 1px rgb(157 0 255 / 0.1),
+      0 0 22px rgb(157 0 255 / 0.25),
+      inset 0 0 22px rgb(157 0 255 / 0.08);
+  }
+  .spotlight__body,
+  .spotlight__body :global(.spotlight__anim) {
+    display: grid;
+    gap: var(--s-3);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .spotlight__body :global(.spotlight__anim) {
+      animation: spot-in 260ms var(--ease-out) backwards;
+    }
+  }
+  .spotlight__body :global(.spotlight__meta) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-3);
+  }
+  .badge,
+  .spotlight__body :global(.badge) {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0.22rem 0.65rem;
+    border-radius: 4px;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .badge--shop,
+  .spotlight__body :global(.badge--shop) {
+    border: 1px solid rgb(57 255 20 / 0.55);
+    background: rgb(57 255 20 / 0.12);
+    color: var(--acid);
+  }
+  .badge--bar,
+  .spotlight__body :global(.badge--bar) {
+    border: 1px solid rgb(255 0 127 / 0.6);
+    background: rgb(255 0 127 / 0.14);
+    color: #ff5aa8;
+  }
+  .badge--brewery,
+  .spotlight__body :global(.badge--brewery) {
+    border: 1px solid rgb(157 0 255 / 0.65);
+    background: rgb(157 0 255 / 0.16);
+    color: var(--toxic-text);
+  }
+  .spotlight__body :global(.spotlight__district) {
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+  .spotlight__body :global(.spotlight__name) {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(1.9rem, 1.3rem + 2vw, 2.75rem);
+    color: var(--text);
+    text-shadow: 0 0 18px rgb(157 0 255 / 0.45);
+  }
+  .spotlight__body :global(.spotlight__desc) {
+    max-width: 62ch;
+    color: var(--text-muted);
+    line-height: 1.55;
+  }
+  .spotlight__body :global(.spotlight__facts) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3) var(--s-7);
+    margin: var(--s-1) 0 0;
+  }
+  .spotlight__body :global(.spotlight__facts div) {
+    display: grid;
+    gap: 2px;
+  }
+  .spotlight__body :global(.spotlight__facts dt),
+  .spotlight__body :global(.spotlight__label) {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+  .spotlight__body :global(.spotlight__facts dd) {
+    margin: 0;
+    font-size: var(--fs-sm);
+    color: var(--text);
+  }
+  .spotlight__body :global(.spotlight__pouring) {
+    display: grid;
+    gap: var(--s-2);
+    margin-top: var(--s-1);
+  }
+  .spotlight__body :global(.beer-chips) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .spotlight__body :global(.beer-chip) {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.65rem;
+    border: 1px solid rgb(var(--c-rgb) / 0.55);
+    border-radius: 4px;
+    background: rgb(var(--c-rgb) / 0.08);
+    color: var(--t);
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    text-decoration: none;
+    transition:
+      background-color var(--t-fast) var(--ease-out),
+      box-shadow var(--t-fast) var(--ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .spotlight__body :global(.beer-chip:hover) {
+      background: rgb(var(--c-rgb) / 0.22);
+      box-shadow: 0 0 12px rgb(var(--c-rgb) / 0.45);
+    }
+  }
+  .spotlight__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+  }
+
+  /* ---------- Directory grid ---------- */
+  .directory {
+    margin-top: clamp(var(--s-7), 6vw, var(--s-9));
+  }
+  .directory__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--s-3);
+    margin-bottom: var(--s-5);
+  }
+  .directory__title {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: var(--fs-xl);
+    color: var(--text);
+  }
+  .directory__count {
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .spots {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17.5rem), 1fr));
+    gap: var(--s-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .spot-card {
+    --sc-rgb: 57 255 20;
+    --sc-c: var(--acid);
+    display: grid;
+    align-content: start;
+    gap: var(--s-2);
+    width: 100%;
+    height: 100%;
+    padding: var(--s-5);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: linear-gradient(180deg, rgb(21 18 30 / 0.85), rgb(11 8 19 / 0.92));
+    text-align: left;
+    cursor: pointer;
+    transition:
+      border-color var(--t-fast) var(--ease-out),
+      box-shadow var(--t-fast) var(--ease-out),
+      transform var(--t-fast) var(--ease-out);
+  }
+  .spot-card--bar {
+    --sc-rgb: 255 0 127;
+    --sc-c: #ff5aa8;
+  }
+  .spot-card--brewery {
+    --sc-rgb: 157 0 255;
+    --sc-c: var(--toxic-text);
+  }
+  .spot-card:active {
+    transform: scale(0.98);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .spot-card:hover {
+      border-color: rgb(var(--sc-rgb) / 0.65);
+      transform: translateY(-3px);
+    }
+  }
+  .spot-card.is-active {
+    border-color: rgb(var(--sc-rgb) / 0.85);
+    box-shadow: 0 0 20px rgb(var(--sc-rgb) / 0.22);
+  }
+  .spot-card__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-2);
+  }
+  .spot-card__district {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+  .spot-card__name {
+    margin-top: var(--s-1);
+    font-family: var(--font-ui);
+    font-weight: 700;
+    font-size: var(--fs-lg);
+    color: var(--text);
+  }
+  .spot-card__addr {
+    font-size: var(--fs-sm);
+    color: var(--text-muted);
+  }
+  .spot-card__hours {
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    color: var(--text-dim);
+  }
+  .spot-card__locate {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: auto;
+    padding-top: var(--s-3);
+    font-family: var(--font-ui);
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--sc-c);
+  }
+
+  /* ---------- Trade banner ---------- */
+  .atlas__trade {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-5);
+    margin-top: clamp(var(--s-7), 6vw, var(--s-9));
+    padding: clamp(var(--s-5), 4vw, var(--s-7));
+    border-radius: 10px;
+  }
+  .atlas__trade-title {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: var(--fs-xl);
+    color: var(--text);
+  }
+  .atlas__trade-copy {
+    margin-top: var(--s-2);
+    max-width: 54ch;
+    color: var(--text-muted);
+  }
+
+  @keyframes pin-pulse {
+    0% { transform: scale(0.95); opacity: 0.8; }
+    100% { transform: scale(1.9); opacity: 0; }
+  }
+  @keyframes spot-in {
+    from { opacity: 0; transform: translate3d(0, 8px, 0); }
+    to { opacity: 1; transform: translate3d(0, 0, 0); }
+  }
+
+  @media (max-width: 56rem) {
+    .spotlight {
+      grid-template-columns: 1fr;
+    }
+    .pin {
+      width: 36px;
+      height: 36px;
+    }
+    .pin__dot,
+    .pin__pulse {
+      width: 28px;
+      height: 28px;
+    }
+    .pin__dot :global(svg) {
+      width: 13px;
+      height: 13px;
+    }
+    .pin__tag {
+      display: none;
+    }
+  }
+</style>

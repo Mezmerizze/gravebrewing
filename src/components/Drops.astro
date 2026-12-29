@@ -1,0 +1,342 @@
+---
+import { Image, getImage } from 'astro:assets';
+import Icon from './Icon.astro';
+import posterSrc from '../assets/hero-video-poster.jpg';
+import tempestImg from '../assets/drop-tempest.webp';
+import deepImg from '../assets/drop-the-deep.webp';
+import hellfireImg from '../assets/drop-hellfire.webp';
+import rootboundImg from '../assets/drop-rootbound.webp';
+
+const poster = await getImage({ src: posterSrc, width: 1600, format: 'webp', quality: 60 });
+
+// PLACEHOLDER release schedule and copy — replace with the real drop calendar
+const drops = [
+  {
+    id: 'tempest',
+    name: 'Tempest',
+    style: 'West Coast IPA',
+    abv: 6.8,
+    date: '2026-11-13',
+    day: '13',
+    month: 'Nov',
+    weekday: 'Fri',
+    where: 'Online · 10am PT',
+    body: 'A howling storm of piney, bitter hops. Bone-dry and clear as a lightning strike.',
+    tag: 'Limited',
+    color: '#c084fc',
+    rgb: '168 85 247',
+    img: tempestImg,
+  },
+  {
+    id: 'the-deep',
+    name: 'The Deep',
+    style: 'Sea Salt Gose',
+    abv: 4.5,
+    date: '2026-11-27',
+    day: '27',
+    month: 'Nov',
+    weekday: 'Fri',
+    where: 'Online & stockists',
+    body: 'Tart, briny and dragged up from the abyss with sea salt and a twist of lime.',
+    tag: 'Seasonal',
+    color: '#22d3ee',
+    rgb: '0 229 255',
+    img: deepImg,
+  },
+  {
+    id: 'hellfire',
+    name: 'Hellfire',
+    style: 'Smoked Porter',
+    abv: 7.2,
+    date: '2026-12-05',
+    day: '05',
+    month: 'Dec',
+    weekday: 'Sat',
+    where: 'Online · 10am PT',
+    body: 'Beechwood-smoked malt, dark chocolate and embers. A porter forged on the throne below.',
+    tag: 'Collab',
+    color: '#ff9d42',
+    rgb: '255 107 0',
+    img: hellfireImg,
+  },
+  {
+    id: 'rootbound',
+    name: 'Rootbound',
+    style: 'Oatmeal Stout',
+    abv: 5.8,
+    date: '2027-01-15',
+    day: '15',
+    month: 'Jan',
+    weekday: 'Fri',
+    where: 'Stockists everywhere',
+    body: 'Silky oats and roasted barley, tangled up in the roots of the old cemetery oak.',
+    tag: 'New',
+    color: '#39ff14',
+    rgb: '57 255 20',
+    img: rootboundImg,
+  },
+];
+---
+
+<section class="section drops" id="drops" aria-labelledby="drops-title">
+  <div class="drops__bg" aria-hidden="true">
+    <video
+      class="drops__video"
+      muted
+      loop
+      playsinline
+      preload="none"
+      poster={poster.src}
+      data-src="/video/hero.webm"
+    >
+    </video>
+    <div class="drops__veil"></div>
+  </div>
+
+  <div class="container drops__inner">
+    <div class="section-row reveal">
+      <header class="section-head">
+        <h2 id="drops-title" class="title melt">Upcoming <em>drops</em></h2>
+        <p class="lede">Four new brews crawling out of the cellar this season. Join the coven and we'll tell you the night each one rises.</p>
+      </header>
+      <a class="btn btn--sm btn--toxic" href="#coven">
+        <Icon name="bell" size={16} /> Get drop alerts
+      </a>
+    </div>
+
+    <ol class="drops__list">
+      {
+        drops.map((d, i) => (
+          <li class="drop reveal" style={`--c:${d.color};--c-rgb:${d.rgb};--delay:${i * 90}ms;--i:${i}`}>
+            <div class="drop__stage">
+              <div class="drop__glow" aria-hidden="true" />
+              <Image
+                src={d.img}
+                alt={`${d.name} can: ${d.style}, ${d.abv}% ABV`}
+                widths={[220, 340, 520]}
+                sizes="(max-width: 40rem) 42vw, (max-width: 64rem) 20vw, 240px"
+                format="webp"
+                loading="lazy"
+                class="drop__can"
+              />
+              <div class="drop__shadow" aria-hidden="true" />
+            </div>
+            <div class="drop__info">
+              <h3 class="drop__name">{d.name}</h3>
+              <p class="drop__style">
+                {d.style} · {d.abv.toFixed(1)}%<span class="sr-only"> ABV</span>
+              </p>
+              <p class="drop__body">{d.body}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  .drops {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    background: var(--dead-charcoal);
+  }
+  .drops__bg {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+  .drops__video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 60% 50%;
+  }
+  /* The artwork is busy: darken it hard and fade into the neighbouring sections */
+  .drops__veil {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(180deg, var(--dead-charcoal) 0%, rgb(21 18 30 / 0.55) 22%, rgb(21 18 30 / 0.55) 70%, var(--dead-charcoal) 100%),
+      radial-gradient(ellipse 80% 70% at 50% 60%, rgb(11 8 19 / 0.45), rgb(11 8 19 / 0.85));
+  }
+  .drops__inner {
+    position: relative;
+  }
+
+  .drops__list {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(var(--s-4), 2.5vw, var(--s-6));
+    margin: var(--s-6) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .drop {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    gap: var(--s-4);
+  }
+
+  /* ---------- The can, floating over its own pool of light ---------- */
+  .drop__stage {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    padding-top: var(--s-4);
+  }
+  .drop__glow {
+    position: absolute;
+    inset: 10% 0 6%;
+    border-radius: 50%;
+    background: radial-gradient(ellipse 50% 50% at 50% 50%, rgb(var(--c-rgb) / 0.32), transparent 70%);
+    opacity: 0.7;
+    transition:
+      opacity 400ms var(--ease-out),
+      transform 400ms var(--ease-out);
+  }
+  .drop__can {
+    position: relative;
+    display: block;
+    width: min(100%, 11.5rem);
+    height: auto;
+    filter: drop-shadow(0 18px 22px rgb(0 0 0 / 0.55));
+    transition: transform 500ms var(--ease-out);
+  }
+  .drop__shadow {
+    width: 62%;
+    height: 14px;
+    margin-top: var(--s-3);
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgb(var(--c-rgb) / 0.55), transparent 70%);
+    transition: transform 500ms var(--ease-out);
+  }
+  .drop:hover .drop__glow {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+  .drop:hover .drop__can {
+    transform: translateY(-14px) rotate(-3deg) scale(1.03);
+  }
+  .drop:hover .drop__shadow {
+    transform: scaleX(0.75);
+  }
+
+  /* ---------- Copy under each can ---------- */
+  .drop__info {
+    display: grid;
+    align-content: start;
+    gap: var(--s-2);
+    padding: var(--s-4);
+    border: 1px solid rgb(var(--c-rgb) / 0.4);
+    border-top: 2px solid var(--c);
+    background: rgb(11 8 19 / 0.82);
+    box-shadow: 0 -8px 24px -12px rgb(var(--c-rgb) / 0.6);
+    transition: border-color var(--t-med) var(--ease-out);
+  }
+  .drop:hover .drop__info {
+    border-color: rgb(var(--c-rgb) / 0.8);
+    border-top-color: var(--c);
+  }
+  .drop__name {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(1.6rem, 1.2rem + 1vw, 2.1rem);
+    line-height: 1;
+    color: var(--c);
+    text-shadow: 0 0 14px rgb(var(--c-rgb) / 0.55);
+  }
+  .drop__style {
+    font-family: var(--font-ui);
+    font-weight: 600;
+    font-size: var(--fs-xs);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text);
+  }
+  .drop__body {
+    color: var(--text-muted);
+    font-size: var(--fs-sm);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .drop__stage {
+      animation: bob 5s ease-in-out infinite;
+      animation-delay: calc(var(--i) * -1.25s);
+      animation-play-state: paused;
+    }
+    .drops.is-visible .drop__stage {
+      animation-play-state: running;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .drop__can,
+    .drop__glow,
+    .drop__shadow {
+      transition: none;
+    }
+    .drop:hover .drop__can {
+      transform: none;
+    }
+  }
+
+  @media (max-width: 64rem) {
+    .drops__list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      row-gap: var(--s-8);
+    }
+  }
+  @media (max-width: 40rem) {
+    .drops__list {
+      gap: var(--s-6) var(--s-3);
+    }
+    .drop__info {
+      padding: var(--s-3);
+    }
+    .drop__can {
+      width: min(100%, 9.5rem);
+    }
+  }
+
+  @keyframes bob {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-10px);
+    }
+  }
+</style>
+
+<script>
+  const section = document.getElementById('drops');
+  if (section) {
+    const video = section.querySelector<HTMLVideoElement>('.drops__video')!;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+
+
+    // Only fetch and play the video while the section is on screen
+    let loaded = false;
+    new IntersectionObserver(
+      ([entry]) => {
+        section.classList.toggle('is-visible', entry.isIntersecting);
+        if (reduce.matches || saveData) return;
+        if (entry.isIntersecting) {
+          if (!loaded) {
+            video.src = video.dataset.src!;
+            loaded = true;
+          }
+          video.play().catch(() => {});
+        } else if (loaded) {
+          video.pause();
+        }
+      },
+      { rootMargin: '200px 0px' },
+    ).observe(section);
+  }
+</script>

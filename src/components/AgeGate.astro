@@ -1,0 +1,110 @@
+---
+import SkullMark from './SkullMark.astro';
+---
+
+<dialog id="age-gate" class="age-gate neon-frame neon-frame--pink" aria-labelledby="age-title" aria-describedby="age-desc">
+  <div class="age-gate__inner">
+    <SkullMark size={130} eager />
+    <h2 id="age-title" class="age-gate__title">Are you of legal drinking age?</h2>
+    <p id="age-desc" class="age-gate__desc">
+      Beyond this gate lie strong beers and stronger spirits. You must be 21 or older to enter.
+    </p>
+    <div class="age-gate__actions">
+      <button type="button" class="btn btn--solid" data-age="yes">I’m 21+ — let me in</button>
+      <button type="button" class="btn btn--pink" data-age="no">Not yet</button>
+    </div>
+    <p class="age-gate__denied" role="alert" hidden>
+      Come back when you’ve aged a little longer. Barrels take time — so do we all.
+    </p>
+  </div>
+</dialog>
+
+<script>
+  const KEY = 'gb-age-ok';
+  const dialog = document.getElementById('age-gate') as HTMLDialogElement | null;
+
+  function verified() {
+    try {
+      return localStorage.getItem(KEY) === '1';
+    } catch {
+      return false;
+    }
+  }
+
+  if (dialog && !verified() && typeof dialog.showModal === 'function') {
+    dialog.showModal();
+    const denied = dialog.querySelector<HTMLElement>('.age-gate__denied');
+
+    dialog.addEventListener('cancel', (e) => e.preventDefault()); // Esc can't bypass the gate
+    dialog.querySelector('[data-age="yes"]')?.addEventListener('click', () => {
+      try {
+        localStorage.setItem(KEY, '1');
+      } catch {
+        /* storage blocked — still let them in for this visit */
+      }
+      dialog.classList.add('is-leaving');
+      window.setTimeout(() => dialog.close(), 220);
+    });
+    dialog.querySelector('[data-age="no"]')?.addEventListener('click', () => {
+      if (denied) denied.hidden = false;
+    });
+  }
+</script>
+
+<style>
+  .age-gate {
+    width: min(100% - 2rem, 30rem);
+    padding: 0;
+    color: var(--text);
+    border-radius: var(--radius);
+    animation: gate-in 420ms var(--ease-out);
+  }
+  .age-gate.is-leaving {
+    animation: gate-out 220ms var(--ease-in) forwards;
+  }
+  .age-gate::backdrop {
+    background:
+      radial-gradient(circle at 50% 40%, rgb(157 0 255 / 0.25), transparent 60%),
+      rgb(5 3 10 / 0.88);
+    backdrop-filter: blur(6px);
+  }
+  .age-gate__inner {
+    display: grid;
+    justify-items: center;
+    gap: var(--s-4);
+    padding: clamp(var(--s-6), 6vw, var(--s-7));
+    text-align: center;
+  }
+  .age-gate__title {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(1.75rem, 5vw, 2.4rem);
+    text-shadow: var(--glow-pink);
+  }
+  .age-gate__desc {
+    color: var(--text-muted);
+  }
+  .age-gate__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--s-3);
+    margin-top: var(--s-2);
+  }
+  .age-gate__denied {
+    color: var(--cyber-pink);
+    font-size: var(--fs-sm);
+  }
+  @keyframes gate-in {
+    from {
+      opacity: 0;
+      transform: scale(0.94) translateY(10px);
+    }
+  }
+  @keyframes gate-out {
+    to {
+      opacity: 0;
+      transform: scale(0.97);
+    }
+  }
+</style>
